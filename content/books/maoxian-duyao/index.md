@@ -11,6 +11,7 @@ rating_count: 822
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/1219824/"
 description: "《冒险小虎队》超级版，托马斯·布热齐纳著，全校学生被定为慢性毒药受试者。"
+place: "北京市顺义区"
 weight: 17
 ---
 

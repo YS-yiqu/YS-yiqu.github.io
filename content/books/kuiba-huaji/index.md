@@ -10,6 +10,7 @@ rating_count: 75
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/30270292/"
 description: "《魁拔》官方授权的典藏纪念画集，收录经典插画海报、角色设定、场景原画与分镜手稿。豆瓣 8.6 分。"
+place: "北京市房山区"
 weight: 2
 read: "2026-10-28"
 ---

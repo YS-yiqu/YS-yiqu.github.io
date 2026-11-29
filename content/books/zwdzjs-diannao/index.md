@@ -10,6 +10,7 @@ rating_count: 13
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/30286419/"
 description: "笑江南编绘的《植物大战僵尸2》科学漫画，电脑与网络卷，40 个漫画小故事讲电脑与网络。"
+place: "北京市顺义区"
 weight: 8
 ---
 

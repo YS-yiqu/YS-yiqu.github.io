@@ -10,6 +10,7 @@ rating_count: 456
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/26576246/"
 description: "杨红樱《笑猫日记》第 21 册，一个青蛙合唱团流落城市的故事。"
+place: "北京市顺义区"
 weight: 11
 ---
 

@@ -4,6 +4,7 @@ edition: "2009 年 4 月号 · Vol.03"
 author: "郭敬明 主编"
 year: 2009
 description: "郭敬明主编的《最漫画》2009 年 4 月号，Vol.03。"
+place: "北京市顺义区"
 weight: 15
 ---
 

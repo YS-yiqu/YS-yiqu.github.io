@@ -7,6 +7,7 @@ pages: 196
 price: "15.00"
 douban: "https://book.douban.com/subject/6735519/"
 description: "“冒险小虎队”作者托马斯·布热齐纳的另一套，两个恐怖故事合集。"
+place: "北京市顺义区"
 weight: 13
 ---
 

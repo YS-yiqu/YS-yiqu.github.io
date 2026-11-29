@@ -11,6 +11,7 @@ rating_count: 26944
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/6079389/"
 description: "史铁生散文代表作，人民文学出版社纪念版。"
+place: "北京市顺义区"
 weight: 14
 ---
 

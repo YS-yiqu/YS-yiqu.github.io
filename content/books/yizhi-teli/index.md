@@ -10,6 +10,7 @@ rating_count: 22400
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/27013708/"
 description: "王小波杂文精选集，新经典文化 2017 年精装纪念版。"
+place: "北京市顺义区"
 weight: 7
 ---
 

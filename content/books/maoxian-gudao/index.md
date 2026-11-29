@@ -11,6 +11,7 @@ rating_count: 592
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/1219825/"
 description: "《冒险小虎队》超级版，托马斯·布热齐纳著，三只小虎出国旅游遇上连环险情。"
+place: "北京市顺义区"
 weight: 16
 ---
 

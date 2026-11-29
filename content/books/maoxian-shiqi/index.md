@@ -11,6 +11,7 @@ rating_count: 687
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/1219809/"
 description: "《冒险小虎队》超级版，托马斯·布热齐纳著，飞机迫降后误入石器时代。"
+place: "北京市顺义区"
 weight: 18
 ---
 

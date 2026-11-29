@@ -11,6 +11,7 @@ rating_count: 424
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/34987463/"
 description: "《魁拔》系列的世界观手册，以第四代魁拔迷麟的一生为主线。2017 年漫友杂志社第三版，豆瓣 9.0 分。"
+place: "北京市房山区"
 weight: 1
 read: "2026-11-09"
 ---

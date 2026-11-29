@@ -4,6 +4,7 @@ author: "孟智罡 编著"
 year: 2015
 publisher: "吉林出版集团股份有限公司"
 description: "孟智罡编著的《小学生优秀作文大全》系列中的创新作文分册，2015 年版。"
+place: "北京市顺义区"
 weight: 10
 ---
 

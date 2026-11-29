@@ -10,6 +10,7 @@ rating_count: 715
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/37173169/"
 description: "罗振宇编著，49 位预测者谈未来的书，2025 年新星出版社。"
+place: "北京市顺义区"
 weight: 4
 ---
 

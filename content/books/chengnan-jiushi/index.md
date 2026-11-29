@@ -7,6 +7,7 @@ pages: 217
 price: "15.80"
 douban: "https://book.douban.com/subject/25875099/"
 description: "林海音自传体小说，光明日报出版社 2013 年版。"
+place: "北京市顺义区"
 weight: 12
 ---
 

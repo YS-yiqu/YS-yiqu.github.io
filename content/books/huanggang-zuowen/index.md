@@ -5,6 +5,7 @@ year: 2016
 publisher: "黑龙江美术出版社"
 price: "13.80"
 description: "“黄冈作文”系列的小学生创新作文册，李志峰编，黑龙江美术出版社 2016 年版。"
+place: "北京市顺义区"
 weight: 9
 ---
 

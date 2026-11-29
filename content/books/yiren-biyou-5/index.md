@@ -9,6 +9,7 @@ rating_count: 56
 rating_source: "豆瓣"
 douban: "https://book.douban.com/subject/37088984/"
 description: "《一人之下》碧游村篇第 5 册（混战），米二编绘，中国友谊出版公司 2024 年版。"
+place: "北京市顺义区"
 weight: 35
 ---
 
