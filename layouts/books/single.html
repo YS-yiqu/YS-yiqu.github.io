@@ -15,6 +15,7 @@
     width: 100%; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden;
     background: var(--code-bg); box-shadow: 0 12px 30px rgba(0, 0, 0, .16);
   }
+  .bw-hero-cover.bw-hero-wide { aspect-ratio: 4 / 3; }
   .bw-hero-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .bw-title { font-size: 30px; line-height: 1.25; margin: 0 0 6px; color: var(--primary); }
   .bw-author { font-size: 16px; font-weight: 600; color: #2d8cf0; margin: 0 0 8px; }
@@ -26,6 +27,7 @@
     background: var(--code-bg); border-radius: 8px;
   }
   .bw-big-score { font-size: 30px; font-weight: 700; color: #e8850c; line-height: 1; }
+  .bw-big-score-empty { font-size: 17px; color: var(--secondary); font-weight: 600; }
   .bw-rating-count { font-size: 12px; color: var(--secondary); margin-top: 4px; }
 
   .bw-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
@@ -62,7 +64,7 @@
   <a class="bw-back" href="{{ .Parent.RelPermalink }}">← 书籍墙</a>
 
   <div class="bw-hero">
-    <div class="bw-hero-cover">
+    <div class="bw-hero-cover{{ if .Params.wide }} bw-hero-wide{{ end }}">
       {{- with $cover }}
       <img src="{{ .RelPermalink }}" alt="{{ $.Title }} 封面">
       {{- end }}
@@ -70,14 +72,19 @@
     <div class="bw-hero-info">
       <h1 class="bw-title">{{ .Title }}</h1>
       <p class="bw-author">{{ .Params.author }}</p>
-      <p class="bw-meta-line">{{ with .Params.edition }}{{ . }} · {{ end }}{{ .Params.publisher }} · {{ .Params.year }}{{ with .Params.pages }} · {{ . }} 页{{ end }}{{ with .Params.price }} · 定价 {{ . }} 元{{ end }}</p>
+      <p class="bw-meta-line">{{ with .Params.edition }}{{ . }} · {{ end }}{{ with .Params.publisher }}{{ . }} · {{ end }}{{ .Params.year }}{{ with .Params.pages }} · {{ . }} 页{{ end }}{{ with .Params.price }} · 定价 {{ . }} 元{{ end }}</p>
 
       <div class="bw-rating-box">
+        {{- if .Params.rating }}
         <div class="bw-big-score">{{ .Params.rating }}</div>
         <div>
           {{ partial "rating-stars.html" (dict "rating" .Params.rating "class" "bw-stars bw-stars-lg") }}
           <div class="bw-rating-count">{{ .Params.rating_count }} 人评分 · {{ .Params.rating_source }}</div>
         </div>
+        {{- else }}
+        <div class="bw-big-score bw-big-score-empty">暂无评分</div>
+        <div class="bw-rating-count">豆瓣没有这本书的评分</div>
+        {{- end }}
       </div>
 
       <div class="bw-actions">
@@ -95,7 +102,7 @@
   </details>
   {{- end }}
 
-  <p class="bw-copy">评分与简介来自豆瓣读书，封面取自豆瓣条目。</p>
+  <p class="bw-copy">评分与简介来自豆瓣读书；封面取自豆瓣条目，没有收录的用实物照片。</p>
 </article>
 
 {{- end }}{{/* end main */}}

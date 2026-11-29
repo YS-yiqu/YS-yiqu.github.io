@@ -2,18 +2,27 @@
 
 {{- /* 书籍墙：数据来自 content/books/<slug>/index.md 的 front matter，封面是同目录的 cover.jpg。
        格子与悬停效果沿用专辑墙，封面按书的 2:3 比例；点封面进入书籍详情。
-       样式选择器一律 .bw- 前缀，只作用于本页。 */ -}}
+       下半页「电子书柜」按出版年份分列（新的在上）、带检索；样式选择器一律 .bw- 前缀，只作用于本页。 */ -}}
 
 {{- $books := .Pages.ByWeight -}}
+{{- $byYear := sort .Pages "Params.year" "desc" -}}
+{{- $years := slice -}}
+{{- range $byYear -}}
+  {{- $y := .Params.year -}}
+  {{- if not (in $years $y) -}}{{- $years = $years | append $y -}}{{- end -}}
+{{- end -}}
 
 <style>
   .bw-head { margin-bottom: 6px; }
   .bw-head h1 { margin-bottom: 6px; }
   .bw-count { color: var(--secondary); font-size: 13px; margin: 12px 0 2px; }
+  .bw-count a { color: #2d8cf0; text-decoration: none !important; }
+  .bw-count a:hover { text-decoration: underline !important; }
   .bw-note { color: var(--secondary); font-size: 12px; margin: 12px 0 0; }
 
   .bw-grid { display: flex; flex-wrap: wrap; margin: 14px -.5rem 0; }
   .bw-cell { width: 25%; padding-left: .5rem; padding-right: .5rem; margin-bottom: 1.6rem; }
+  .bw-cell-wide { width: 50%; }
   .bw-link { display: block; position: relative; text-decoration: none !important; }
 
   .bw-cover {
@@ -22,6 +31,8 @@
     background: var(--code-bg);
     box-shadow: 0 6px 18px rgba(0, 0, 0, .10);
   }
+  /* 横开本（盒装、画册）：占两格，比例换成 4:3，避免被竖版格子裁掉大半 */
+  .bw-cover-wide { aspect-ratio: 4 / 3; }
   .bw-cover img {
     display: block; width: 100%; height: 100%;
     max-width: 100%; max-height: 100%; object-fit: cover; margin: 0;
@@ -90,12 +101,67 @@
   .bw-months { display: flex; gap: 6px; margin-top: 6px; }
   .bw-months span { flex: 1; text-align: center; font-size: 11px; color: var(--secondary); }
 
-  @media (max-width: 900px) { .bw-cell { width: 33.3333%; } }
+  /* ── 电子书柜（2026-11-29 加）：按出版年份分列，新的在上；一年一层板，书立在板上 ── */
+  .bw-cabinet { margin-top: 46px; padding-top: 24px; border-top: 1px solid var(--tertiary); }
+  .bw-cab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  .bw-cab-title { font-size: 22px; margin: 0 0 4px; }
+  .bw-cab-sub { font-size: 12.5px; color: var(--secondary); margin: 0; }
+  .bw-cab-search { position: relative; display: flex; align-items: center; gap: 10px; }
+  .bw-cab-search svg { position: absolute; left: 12px; width: 15px; height: 15px; color: var(--secondary); pointer-events: none; }
+  #bwSearch {
+    width: 268px; max-width: 100%; padding: 8px 14px 8px 34px; font-size: 13px;
+    border: 1px solid var(--border); border-radius: 999px; background: var(--theme);
+    color: var(--primary); outline: none; transition: border-color .2s, box-shadow .2s;
+  }
+  #bwSearch:focus { border-color: #2d8cf0; box-shadow: 0 0 0 3px rgba(45, 140, 240, .12); }
+  .bw-cab-found { font-size: 12px; color: var(--secondary); white-space: nowrap; }
+
+  .bw-shelf-row { display: flex; align-items: flex-end; gap: 20px; margin-top: 16px; }
+  .bw-shelf-row.is-hidden { display: none; }
+  .bw-year-tag { flex: 0 0 62px; display: flex; flex-direction: column; gap: 2px; padding-bottom: 4px; }
+  .bw-year-tag b { font-size: 21px; font-weight: 800; line-height: 1.1; letter-spacing: .01em; color: var(--primary); }
+  .bw-year-tag span { font-size: 11px; color: var(--secondary); }
+
+  .bw-shelf { flex: 1; min-width: 0; }
+  .bw-shelf-items { display: flex; align-items: flex-end; gap: 13px; flex-wrap: wrap; padding: 0 2px 1px; }
+  .bw-vol { display: block; height: 148px; line-height: 0; border-radius: 3px; }
+  .bw-vol img {
+    display: block; height: 148px; width: auto; max-width: none;
+    border-radius: 3px; box-shadow: 0 5px 12px rgba(0, 0, 0, .18);
+    transition: transform .18s ease, box-shadow .18s ease;
+  }
+  .bw-vol:hover img, .bw-vol:focus img { transform: translateY(-7px); box-shadow: 0 14px 24px rgba(0, 0, 0, .26); }
+  .bw-vol-ph {
+    display: flex; align-items: center; justify-content: center; height: 148px; width: 96px;
+    padding: 8px; box-sizing: border-box; border: 1px dashed var(--tertiary);
+    font-size: 11px; line-height: 1.3; color: var(--secondary); text-align: center;
+  }
+  /* 层板：暖木色，浅色与深色主题各一套，压一道内高光当板边 */
+  .bw-board {
+    height: 8px; border-radius: 2px;
+    background: linear-gradient(180deg, #d9c4a6 0%, #b99b74 100%);
+    box-shadow: 0 3px 7px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .45);
+  }
+  [data-theme="dark"] .bw-board {
+    background: linear-gradient(180deg, #6d5b46 0%, #4b3e2f 100%);
+    box-shadow: 0 3px 7px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+  .bw-cab-empty { font-size: 13px; color: var(--secondary); margin: 22px 0 0 82px; }
+
+  @media (max-width: 900px) { .bw-cell { width: 33.3333%; } .bw-cell-wide { width: 66.6666%; } }
   @media (max-width: 620px) {
     .bw-cell { width: 50%; }
+    .bw-cell-wide { width: 100%; }
     .bw-ov-title { font-size: 14px; }
     .bw-nums { flex-wrap: wrap; }
     .bw-num { flex: 1 1 40%; }
+    .bw-cab-head { align-items: flex-start; }
+    #bwSearch { width: 100%; }
+    .bw-cab-search { width: 100%; }
+    .bw-shelf-row { flex-direction: column; align-items: stretch; gap: 6px; }
+    .bw-year-tag { flex: none; flex-direction: row; align-items: baseline; gap: 8px; padding-bottom: 0; }
+    .bw-vol, .bw-vol img { height: 118px; }
+    .bw-cab-empty { margin-left: 0; }
   }
   /* 触屏没有悬停：按住（点）格子时出遮罩 */
   @media (hover: none) {
@@ -115,7 +181,7 @@
 <div class="bw-intro-text">{{ . }}</div>
 {{- end }}
 
-<p class="bw-count">共 {{ len $books }} 本 · 评分来自豆瓣（10 分制）</p>
+<p class="bw-count">共 {{ len $books }} 本 · 评分来自豆瓣（10 分制） · <a href="#cabinet">电子书柜 ↓</a></p>
 
 {{- if gt (len $books) 0 }}
 {{- $dates := slice }}
@@ -131,9 +197,10 @@
   {{- range $books }}
   {{- $book := . -}}
   {{- $cover := $book.Resources.GetMatch "cover.*" -}}
-  <div class="bw-cell">
+  {{- $wide := $book.Params.wide -}}
+  <div class="bw-cell{{ if $wide }} bw-cell-wide{{ end }}">
     <a class="bw-link" href="{{ $book.RelPermalink }}" aria-label="{{ $book.Title }} · {{ $book.Params.author }}">
-      <span class="bw-cover">
+      <span class="bw-cover{{ if $wide }} bw-cover-wide{{ end }}">
         {{- with $cover }}
         <img src="{{ .RelPermalink }}" alt="{{ $book.Title }} 封面" loading="lazy">
         {{- else }}
@@ -169,7 +236,44 @@
   {{- end }}
 </div>
 
-<p class="bw-note">评分与简介来自豆瓣读书；封面取自豆瓣条目。</p>
+<p class="bw-note">评分与简介来自豆瓣读书；豆瓣没有收录的那几本，封面用的是实物照片。</p>
+
+{{- /* ── 电子书柜：按出版年份倒序分列，一年一层板；检索在前端按 data-k 过滤 ── */}}
+<section class="bw-cabinet" id="cabinet">
+  <div class="bw-cab-head">
+    <div>
+      <h2 class="bw-cab-title">电子书柜</h2>
+      <p class="bw-cab-sub">按出版年份分列，最近的年份在上 · 共 {{ len $books }} 本 · 点封面看简介</p>
+    </div>
+    <div class="bw-cab-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+      <input id="bwSearch" type="search" placeholder="搜书名、作者、出版社或年份" autocomplete="off" spellcheck="false" aria-label="检索电子书柜">
+      <span class="bw-cab-found" id="bwFound"></span>
+    </div>
+  </div>
+
+  <div class="bw-cab-body" id="bwCabinet">
+    {{- range $y := $years }}
+    {{- $items := where $byYear "Params.year" $y }}
+    <div class="bw-shelf-row" data-year="{{ $y }}">
+      <div class="bw-year-tag"><b>{{ $y }}</b><span>{{ len $items }} 本</span></div>
+      <div class="bw-shelf">
+        <div class="bw-shelf-items">
+          {{- range $items }}
+          {{- $b := . -}}
+          {{- $c := $b.Resources.GetMatch "cover.*" -}}
+          <a class="bw-vol" href="{{ $b.RelPermalink }}" title="{{ $b.Title }}" data-k="{{ lower (printf "%s %s %s %v %s" $b.Title $b.Params.author $b.Params.publisher $b.Params.year (or $b.Params.edition "")) }}">
+            {{- with $c }}<img src="{{ .RelPermalink }}" alt="{{ $b.Title }} 封面" loading="lazy">{{ else }}<span class="bw-vol-ph">{{ $b.Title }}</span>{{ end }}
+          </a>
+          {{- end }}
+        </div>
+        <div class="bw-board"></div>
+      </div>
+    </div>
+    {{- end }}
+  </div>
+  <p class="bw-cab-empty" id="bwEmpty" hidden>书柜里没有匹配的书。</p>
+</section>
 
 <script>
   /* 书籍墙统计条：按 data-dates 里的阅读日期算 本周／本月／今年／累计 与近 12 个月柱状图；
@@ -223,6 +327,49 @@
     document.getElementById('bwMonths').innerHTML = months.map(function (x) {
       return '<span>' + (x.d.getMonth() + 1) + '</span>';
     }).join('');
+  })();
+
+  /* 电子书柜检索：按 data-k（书名／作者／出版社／年份／版次）做子串匹配，
+     过滤书脊、隐藏没有命中的年份层，实时显示命中数；Esc 清空。 */
+  (function () {
+    var input = document.getElementById('bwSearch');
+    if (!input || input.dataset.bound) return;
+    input.dataset.bound = '1';
+
+    var cabinet = document.getElementById('bwCabinet');
+    var found = document.getElementById('bwFound');
+    var empty = document.getElementById('bwEmpty');
+    var vols = [].slice.call(cabinet.querySelectorAll('.bw-vol'));
+    var rows = [].slice.call(cabinet.querySelectorAll('.bw-shelf-row'));
+
+    vols.forEach(function (v) {
+      var t = v.querySelector('img');
+      v._k = (v.getAttribute('data-k') || '') + ' ' +
+             (t ? (t.getAttribute('alt') || '') : '') + ' ' + (v.getAttribute('title') || '');
+      v._k = v._k.toLowerCase();
+    });
+
+    function apply() {
+      var q = input.value.trim().toLowerCase();
+      var hit = 0;
+      vols.forEach(function (v) {
+        var ok = !q || v._k.indexOf(q) >= 0;
+        v.style.display = ok ? '' : 'none';
+        if (ok) hit++;
+      });
+      rows.forEach(function (r) {
+        var any = r.querySelector('.bw-vol:not([style*="none"])');
+        r.classList.toggle('is-hidden', !any);
+      });
+      found.textContent = q ? hit + ' 本' : '';
+      empty.hidden = !(q && hit === 0);
+    }
+
+    input.addEventListener('input', apply);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { input.value = ''; apply(); input.blur(); }
+    });
+    if (input.value) apply();
   })();
 </script>
 
