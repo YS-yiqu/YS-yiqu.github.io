@@ -218,7 +218,7 @@
   <div class="bw-cab-filters" id="bwFilters" role="group" aria-label="按存放地筛选">
     <button type="button" class="bw-chip is-on" data-place="">全部 <b>{{ len $books }}</b></button>
     {{- range $places }}
-    <button type="button" class="bw-chip" data-place="{{ . }}">{{ replace (replace . "北京市" "") "区" "" }} <b>{{ len (where $byYear "Params.place" .) }}</b></button>
+    <button type="button" class="bw-chip" data-place="{{ . }}">{{ (replaceRE "(市|区|县)$" "" .) | replaceRE "^.{2,3}(省|市|自治区)" "" }} <b>{{ len (where $byYear "Params.place" .) }}</b></button>
     {{- end }}
   </div>
   {{- end }}
