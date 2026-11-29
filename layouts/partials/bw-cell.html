@@ -4,7 +4,7 @@
 {{- $book := .p -}}
 {{- $cover := $book.Resources.GetMatch "cover.*" -}}
 {{- $wide := $book.Params.wide -}}
-<div class="bw-cell{{ if $wide }} bw-cell-wide{{ end }}" data-k="{{ lower (printf "%s %s %s %v %s" $book.Title $book.Params.author $book.Params.publisher $book.Params.year (or $book.Params.edition "")) }}">
+<div class="bw-cell{{ if $wide }} bw-cell-wide{{ end }}" data-place="{{ with $book.Params.place }}{{ . }}{{ end }}" data-k="{{ lower (printf "%s %s %s %v %s" $book.Title $book.Params.author $book.Params.publisher $book.Params.year (or $book.Params.edition "")) }}">
   <a class="bw-link" href="{{ $book.RelPermalink }}" aria-label="{{ $book.Title }} · {{ $book.Params.author }}">
     <span class="bw-cover{{ if $wide }} bw-cover-wide{{ end }}">
       {{- with $cover }}

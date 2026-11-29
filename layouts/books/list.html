@@ -8,6 +8,8 @@
 {{- $read := slice -}}
 {{- range .Pages.ByWeight -}}{{- if .Params.read -}}{{- $read = $read | append . -}}{{- end -}}{{- end -}}
 {{- $byYear := sort .Pages "Params.year" "desc" -}}
+{{- $places := slice -}}
+{{- range .Pages.ByWeight -}}{{- with .Params.place -}}{{- if not (in $places .) -}}{{- $places = $places | append . -}}{{- end -}}{{- end -}}{{- end -}}
 {{- $years := slice -}}
 {{- range $byYear -}}
   {{- $y := .Params.year -}}
@@ -123,6 +125,20 @@
   #bwSearch:focus { border-color: #2d8cf0; box-shadow: 0 0 0 3px rgba(45, 140, 240, .12); }
   .bw-cab-found { font-size: 12px; color: var(--secondary); white-space: nowrap; }
 
+  /* 存放地筛选：胶囊按钮，选中变蓝；再点同一个 = 取消 */
+  .bw-cab-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+  .bw-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 13px; font-size: 12.5px; line-height: 1.5;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: var(--theme); color: var(--secondary);
+    cursor: pointer; transition: border-color .18s, color .18s, background .18s;
+  }
+  .bw-chip b { font-weight: 700; opacity: .75; }
+  .bw-chip:hover { border-color: #2d8cf0; color: #2d8cf0; }
+  .bw-chip.is-on { background: #2d8cf0; border-color: #2d8cf0; color: #fff; }
+  .bw-chip.is-on b { opacity: .9; }
+
   .bw-cab-year { margin-top: 28px; }
   .bw-cab-year.is-hidden { display: none; }
   .bw-cab-year-h {
@@ -198,6 +214,15 @@
     </div>
   </div>
 
+  {{- if gt (len $places) 0 }}
+  <div class="bw-cab-filters" id="bwFilters" role="group" aria-label="按存放地筛选">
+    <button type="button" class="bw-chip is-on" data-place="">全部 <b>{{ len $books }}</b></button>
+    {{- range $places }}
+    <button type="button" class="bw-chip" data-place="{{ . }}">{{ replace (replace . "北京市" "") "区" "" }} <b>{{ len (where $byYear "Params.place" .) }}</b></button>
+    {{- end }}
+  </div>
+  {{- end }}
+
   <div class="bw-cab-body" id="bwCabinet">
     {{- range $y := $years }}
     {{- $items := sort (where $byYear "Params.year" $y) "Params.weight" }}
@@ -266,8 +291,8 @@
     }).join('');
   })();
 
-  /* 电子书柜检索：按 data-k（书名／作者／出版社／年份／版次）做子串匹配，
-     过滤格子、隐藏没有命中的年份组，实时显示命中数；Esc 清空。 */
+  /* 电子书柜检索 + 存放地筛选：检索按 data-k（书名／作者／出版社／年份／版次）子串匹配，
+     存放地按 data-place 精确匹配；两者叠加，过滤格子、隐藏没有命中的年份组；Esc 清空。 */
   (function () {
     var input = document.getElementById('bwSearch');
     if (!input || input.dataset.bound) return;
@@ -278,6 +303,8 @@
     var empty = document.getElementById('bwEmpty');
     var vols = [].slice.call(cabinet.querySelectorAll('.bw-cell'));
     var rows = [].slice.call(cabinet.querySelectorAll('.bw-cab-year'));
+    var chips = [].slice.call(document.querySelectorAll('#bwFilters .bw-chip'));
+    var place = '';
 
     vols.forEach(function (v) {
       var t = v.querySelector('img');
@@ -290,7 +317,7 @@
       var q = input.value.trim().toLowerCase();
       var hit = 0;
       vols.forEach(function (v) {
-        var ok = !q || v._k.indexOf(q) >= 0;
+        var ok = (!q || v._k.indexOf(q) >= 0) && (!place || v.getAttribute('data-place') === place);
         v.style.display = ok ? '' : 'none';
         if (ok) hit++;
       });
@@ -298,15 +325,26 @@
         var any = r.querySelector('.bw-cell:not([style*="none"])');
         r.classList.toggle('is-hidden', !any);
       });
-      found.textContent = q ? hit + ' 本' : '';
-      empty.hidden = !(q && hit === 0);
+      found.textContent = (q || place) ? hit + ' 本' : '';
+      empty.hidden = !((q || place) && hit === 0);
+      chips.forEach(function (c) {
+        c.classList.toggle('is-on', (c.getAttribute('data-place') || '') === place);
+      });
     }
+
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var v = c.getAttribute('data-place') || '';
+        place = (v && v === place) ? '' : v;   // 再点一次同一处 = 取消筛选
+        apply();
+      });
+    });
 
     input.addEventListener('input', apply);
     input.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { input.value = ''; apply(); input.blur(); }
+      if (e.key === 'Escape') { input.value = ''; place = ''; apply(); input.blur(); }
     });
-    if (input.value) apply();
+    apply();
   })();
 </script>
 
