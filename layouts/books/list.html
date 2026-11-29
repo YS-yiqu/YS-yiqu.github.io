@@ -103,7 +103,7 @@
   .bw-months { display: flex; gap: 6px; margin-top: 6px; }
   .bw-months span { flex: 1; text-align: center; font-size: 11px; color: var(--secondary); }
 
-  /* ── 电子书柜（2026-11-29 加）：按出版年份分列，新的在上；一年一层板，书立在板上 ── */
+  /* ── 电子书柜：按出版年份分列，新在上；每一年一组大封面（与封面墙同一套格子） ── */
   .bw-cabinet { margin-top: 46px; padding-top: 24px; border-top: 1px solid var(--tertiary); }
   .bw-cab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
   .bw-cab-title { font-size: 22px; margin: 0 0 4px; }
@@ -118,37 +118,16 @@
   #bwSearch:focus { border-color: #2d8cf0; box-shadow: 0 0 0 3px rgba(45, 140, 240, .12); }
   .bw-cab-found { font-size: 12px; color: var(--secondary); white-space: nowrap; }
 
-  .bw-shelf-row { display: flex; align-items: flex-end; gap: 20px; margin-top: 16px; }
-  .bw-shelf-row.is-hidden { display: none; }
-  .bw-year-tag { flex: 0 0 62px; display: flex; flex-direction: column; gap: 2px; padding-bottom: 4px; }
-  .bw-year-tag b { font-size: 21px; font-weight: 800; line-height: 1.1; letter-spacing: .01em; color: var(--primary); }
-  .bw-year-tag span { font-size: 11px; color: var(--secondary); }
-
-  .bw-shelf { flex: 1; min-width: 0; }
-  .bw-shelf-items { display: flex; align-items: flex-end; gap: 13px; flex-wrap: wrap; padding: 0 2px 1px; }
-  .bw-vol { display: block; height: 148px; line-height: 0; border-radius: 3px; }
-  .bw-vol img {
-    display: block; height: 148px; width: auto; max-width: none;
-    border-radius: 3px; box-shadow: 0 5px 12px rgba(0, 0, 0, .18);
-    transition: transform .18s ease, box-shadow .18s ease;
+  .bw-cab-year { margin-top: 28px; }
+  .bw-cab-year.is-hidden { display: none; }
+  .bw-cab-year-h {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    margin: 0; padding: 0 0 7px; border-bottom: 1px solid var(--tertiary);
   }
-  .bw-vol:hover img, .bw-vol:focus img { transform: translateY(-7px); box-shadow: 0 14px 24px rgba(0, 0, 0, .26); }
-  .bw-vol-ph {
-    display: flex; align-items: center; justify-content: center; height: 148px; width: 96px;
-    padding: 8px; box-sizing: border-box; border: 1px dashed var(--tertiary);
-    font-size: 11px; line-height: 1.3; color: var(--secondary); text-align: center;
-  }
-  /* 层板：暖木色，浅色与深色主题各一套，压一道内高光当板边 */
-  .bw-board {
-    height: 8px; border-radius: 2px;
-    background: linear-gradient(180deg, #d9c4a6 0%, #b99b74 100%);
-    box-shadow: 0 3px 7px rgba(0, 0, 0, .16), inset 0 1px 0 rgba(255, 255, 255, .45);
-  }
-  [data-theme="dark"] .bw-board {
-    background: linear-gradient(180deg, #6d5b46 0%, #4b3e2f 100%);
-    box-shadow: 0 3px 7px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .12);
-  }
-  .bw-cab-empty { font-size: 13px; color: var(--secondary); margin: 22px 0 0 82px; }
+  .bw-cab-year-h b { font-size: 19px; font-weight: 800; letter-spacing: .01em; color: var(--primary); }
+  .bw-cab-year-h span { font-size: 12px; color: var(--secondary); }
+  .bw-cab-year .bw-grid { margin-top: 14px; }
+  .bw-cab-empty { font-size: 13px; color: var(--secondary); margin: 22px 0 0; }
 
   @media (max-width: 900px) { .bw-cell { width: 33.3333%; } .bw-cell-wide { width: 66.6666%; } }
   @media (max-width: 620px) {
@@ -160,9 +139,6 @@
     .bw-cab-head { align-items: flex-start; }
     #bwSearch { width: 100%; }
     .bw-cab-search { width: 100%; }
-    .bw-shelf-row { flex-direction: column; align-items: stretch; gap: 6px; }
-    .bw-year-tag { flex: none; flex-direction: row; align-items: baseline; gap: 8px; padding-bottom: 0; }
-    .bw-vol, .bw-vol img { height: 118px; }
     .bw-cab-empty { margin-left: 0; }
   }
   /* 触屏没有悬停：按住（点）格子时出遮罩 */
@@ -198,51 +174,12 @@
 {{- end }}
 
 <div class="bw-grid">
-  {{- range $read }}
-  {{- $book := . -}}
-  {{- $cover := $book.Resources.GetMatch "cover.*" -}}
-  {{- $wide := $book.Params.wide -}}
-  <div class="bw-cell{{ if $wide }} bw-cell-wide{{ end }}">
-    <a class="bw-link" href="{{ $book.RelPermalink }}" aria-label="{{ $book.Title }} · {{ $book.Params.author }}">
-      <span class="bw-cover{{ if $wide }} bw-cover-wide{{ end }}">
-        {{- with $cover }}
-        <img src="{{ .RelPermalink }}" alt="{{ $book.Title }} 封面" loading="lazy">
-        {{- else }}
-        <span class="bw-nocover">{{ $book.Title }}</span>
-        {{- end }}
-      </span>
-      <span class="bw-overlay">
-        <span class="bw-ov-title">{{ $book.Title }}</span>
-        <span class="bw-ov-meta">{{ $book.Params.author }} · {{ $book.Params.year }}</span>
-        <span class="bw-ov-rate">
-          {{- with $book.Params.rating }}
-          {{ partial "rating-stars.html" (dict "rating" . "class" "bw-stars bw-stars-light") }}
-          <b>{{ . }}</b>
-          {{- else }}暂无评分{{ end }}
-        </span>
-        <span class="bw-ov-note">{{ with $book.Params.publisher }}{{ . }}{{ end }}{{ with $book.Params.pages }} · {{ . }} 页{{ end }}</span>
-      </span>
-    </a>
-    <div class="bw-info">
-      <a class="bw-name" href="{{ $book.RelPermalink }}">{{ $book.Title }}</a>
-      <div class="bw-sub">{{ $book.Params.author }} · {{ $book.Params.year }}</div>
-      <div class="bw-rate-row">
-        {{- with $book.Params.rating }}
-        {{ partial "rating-stars.html" (dict "rating" . "class" "bw-stars bw-stars-sm") }}
-        <span class="bw-score">{{ . }}</span>
-        {{- else }}
-        <span class="bw-src">暂无评分</span>
-        {{- end }}
-        <span class="bw-src">{{ $book.Params.rating_source }}</span>
-      </div>
-    </div>
-  </div>
-  {{- end }}
+  {{- range $read }}{{ partial "bw-cell.html" (dict "p" .) }}{{ end }}
 </div>
 
 <p class="bw-note">评分与简介来自豆瓣读书；豆瓣没有收录的那几本，封面用的是实物照片。</p>
 
-{{- /* ── 电子书柜：按出版年份倒序分列，一年一层板；检索在前端按 data-k 过滤 ── */}}
+{{- /* ── 电子书柜：按出版年份倒序分列，每一年的书用同一套大封面格子；检索在前端按 data-k 过滤 ── */}}
 <section class="bw-cabinet" id="cabinet">
   <div class="bw-cab-head">
     <div>
@@ -258,20 +195,11 @@
 
   <div class="bw-cab-body" id="bwCabinet">
     {{- range $y := $years }}
-    {{- $items := where $byYear "Params.year" $y }}
-    <div class="bw-shelf-row" data-year="{{ $y }}">
-      <div class="bw-year-tag"><b>{{ $y }}</b><span>{{ len $items }} 本</span></div>
-      <div class="bw-shelf">
-        <div class="bw-shelf-items">
-          {{- range $items }}
-          {{- $b := . -}}
-          {{- $c := $b.Resources.GetMatch "cover.*" -}}
-          <a class="bw-vol" href="{{ $b.RelPermalink }}" title="{{ $b.Title }}" data-k="{{ lower (printf "%s %s %s %v %s" $b.Title $b.Params.author $b.Params.publisher $b.Params.year (or $b.Params.edition "")) }}">
-            {{- with $c }}<img src="{{ .RelPermalink }}" alt="{{ $b.Title }} 封面" loading="lazy">{{ else }}<span class="bw-vol-ph">{{ $b.Title }}</span>{{ end }}
-          </a>
-          {{- end }}
-        </div>
-        <div class="bw-board"></div>
+    {{- $items := sort (where $byYear "Params.year" $y) "Params.weight" }}
+    <div class="bw-cab-year" data-year="{{ $y }}">
+      <h3 class="bw-cab-year-h"><b>{{ $y }}</b><span>{{ len $items }} 本</span></h3>
+      <div class="bw-grid">
+        {{- range $items }}{{ partial "bw-cell.html" (dict "p" .) }}{{ end }}
       </div>
     </div>
     {{- end }}
@@ -334,7 +262,7 @@
   })();
 
   /* 电子书柜检索：按 data-k（书名／作者／出版社／年份／版次）做子串匹配，
-     过滤书脊、隐藏没有命中的年份层，实时显示命中数；Esc 清空。 */
+     过滤格子、隐藏没有命中的年份组，实时显示命中数；Esc 清空。 */
   (function () {
     var input = document.getElementById('bwSearch');
     if (!input || input.dataset.bound) return;
@@ -343,13 +271,13 @@
     var cabinet = document.getElementById('bwCabinet');
     var found = document.getElementById('bwFound');
     var empty = document.getElementById('bwEmpty');
-    var vols = [].slice.call(cabinet.querySelectorAll('.bw-vol'));
-    var rows = [].slice.call(cabinet.querySelectorAll('.bw-shelf-row'));
+    var vols = [].slice.call(cabinet.querySelectorAll('.bw-cell'));
+    var rows = [].slice.call(cabinet.querySelectorAll('.bw-cab-year'));
 
     vols.forEach(function (v) {
       var t = v.querySelector('img');
       v._k = (v.getAttribute('data-k') || '') + ' ' +
-             (t ? (t.getAttribute('alt') || '') : '') + ' ' + (v.getAttribute('title') || '');
+             (t ? (t.getAttribute('alt') || '') : '');
       v._k = v._k.toLowerCase();
     });
 
@@ -362,7 +290,7 @@
         if (ok) hit++;
       });
       rows.forEach(function (r) {
-        var any = r.querySelector('.bw-vol:not([style*="none"])');
+        var any = r.querySelector('.bw-cell:not([style*="none"])');
         r.classList.toggle('is-hidden', !any);
       });
       found.textContent = q ? hit + ' 本' : '';
