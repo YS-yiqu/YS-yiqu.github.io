@@ -1,10 +1,12 @@
 {{- define "main" -}}
 
 {{- /* 书籍墙：数据来自 content/books/<slug>/index.md 的 front matter，封面是同目录的 cover.jpg。
-       格子与悬停效果沿用专辑墙，封面按书的 2:3 比例；点封面进入书籍详情。
-       下半页「电子书柜」按出版年份分列（新的在上）、带检索；样式选择器一律 .bw- 前缀，只作用于本页。 */ -}}
+       封面墙只放「看过」的书（front matter 有 read），阅读统计也只算这些；
+       下半页「电子书柜」是整个书架（全部书），按出版年份分列（新的在上）、带检索。 */ -}}
 
 {{- $books := .Pages.ByWeight -}}
+{{- $read := slice -}}
+{{- range .Pages.ByWeight -}}{{- if .Params.read -}}{{- $read = $read | append . -}}{{- end -}}{{- end -}}
 {{- $byYear := sort .Pages "Params.year" "desc" -}}
 {{- $years := slice -}}
 {{- range $byYear -}}
@@ -181,20 +183,22 @@
 <div class="bw-intro-text">{{ . }}</div>
 {{- end }}
 
-<p class="bw-count">共 {{ len $books }} 本 · 评分来自豆瓣（10 分制） · <a href="#cabinet">电子书柜 ↓</a></p>
+<p class="bw-count">读过 {{ len $read }} 本 · 书架上共 {{ len $books }} 本 · 评分来自豆瓣（10 分制） · <a href="#cabinet">电子书柜 ↓</a></p>
 
-{{- if gt (len $books) 0 }}
+{{- if gt (len $read) 0 }}
 {{- $dates := slice }}
-{{- range $books }}{{ with .Params.read }}{{ $dates = $dates | append (string .) }}{{ end }}{{ end }}
-<div class="bw-stats" id="bwStats" data-dates="{{ delimit $dates "," }}" data-total="{{ len $books }}">
+{{- range $read }}{{ if eq (printf "%T" .Params.read) "string" }}{{ $dates = $dates | append (string .Params.read) }}{{ end }}{{ end }}
+<div class="bw-stats" id="bwStats" data-dates="{{ delimit $dates "," }}" data-total="{{ len $read }}">
   <div class="bw-nums" id="bwNums"></div>
   <div class="bw-chart" id="bwChart"></div>
   <div class="bw-months" id="bwMonths"></div>
 </div>
+{{- else }}
+<p class="bw-note">还没有标「看过」的书；书架上的书都在下面的电子书柜里。</p>
 {{- end }}
 
 <div class="bw-grid">
-  {{- range $books }}
+  {{- range $read }}
   {{- $book := . -}}
   {{- $cover := $book.Resources.GetMatch "cover.*" -}}
   {{- $wide := $book.Params.wide -}}
