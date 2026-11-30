@@ -1,7 +1,7 @@
 ---
 title: "手机和实验室电脑时间不一样，原来是缺了北斗授时"
 date: 2026-11-26T00:30:00+08:00
-lastmod: 2026-11-30T22:20:00+08:00
+lastmod: 2026-12-01T01:12:00+08:00
 description: '实验室里几台电脑时间各差几分钟，跟手机也对不上。问题不在电脑，在于它们各自为政。一台接北斗的授时服务器，能把整个实验室的时间统一到毫秒级。'
 tags: ["NTP", "时间同步", "北斗授时", "网络"]
 categories: ["技术"]
@@ -12,6 +12,19 @@ cover:
   hiddenInSingle: true
 draft: false
 ---
+
+<style>
+/* 天线实物图缩到 60% 宽居中，别整栏撑满 */
+.post-single .post-content img[src$="/fig3-antenna.jpg"] {
+    display: block;
+    width: 60%;
+    max-width: 540px;
+    margin: 0 auto;
+}
+@media (max-width: 700px) {
+    .post-single .post-content img[src$="/fig3-antenna.jpg"] { width: 100%; max-width: none; }
+}
+</style>
 
 实验室里经常碰到这种事：三台电脑并排放着，屏幕上时间差了两三分钟；拿手机一对，又都不对。更麻烦的是采集数据打时间戳，两台机器的时间对不齐，事后根本没法对齐分析。
 
@@ -63,7 +76,7 @@ NTP 服务器自己并不产生时间，它有一条取时的路，一条发时�
 
 ![设备正面面板：左边 SAT 与 E1～E4 指示灯，中间 LCD 显示日期时间与 NTP 状态](/images/ntp-time-sync/fig5-front-panel.jpg)
 
-LCD 屏上能直接读到卫星颗数和用的是北斗还是 GPS。再往里，登录后台看日志最准。
+LCD 屏上能直接读到卫星颗数和用的是北斗还是 GPS。这张拍的是刚上电、还没锁星的样子：SAT 红灯亮着，第二行 BD=00，北斗一颗都没收到，时间先靠内部晶振顶着。等真锁上，BD 后面就是实际收到的颗数。再往里，登录后台看日志最准。
 
 ## 电脑上怎么设
 
