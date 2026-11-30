@@ -77,9 +77,11 @@
       </div>
 <script>
 (function(){
-  var today = new Date().toISOString().slice(0,10);
-  var d = new Date(); d.setDate(d.getDate()-1);
-  var yesterday = d.toISOString().slice(0,10);
+  function ymd(x){ return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0'); }
+  var now = new Date();
+  var prev = new Date(now.getFullYear(), now.getMonth(), now.getDate()-1);
+  var today = ymd(now);
+  var yesterday = ymd(prev);
   var todayCount=0, yestCount=0;
   document.querySelectorAll('.archive-entry time').forEach(function(el){
     var Y = el.closest('.archive-year').querySelector('h2').textContent;
