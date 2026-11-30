@@ -56,7 +56,8 @@
       <div class="sidebar-desc">{{ .Site.Params.description | default "" }}</div>
       <a class="sidebar-btn" href="https://github.com/YS-yiqu" target="_blank" rel="noopener">GitHub</a>
 
-      {{- $totalCount := len .Site.RegularPages }}
+      {{- $postPages := where .Site.RegularPages "Type" "in" .Site.Params.mainSections }}
+      {{- $totalCount := len $postPages }}
       <div class="sidebar-stats" id="daily-stats">
         <div class="stat-today">
           <span class="stat-emoji">🔥</span>
