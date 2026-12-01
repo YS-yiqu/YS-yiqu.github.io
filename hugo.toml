@@ -98,6 +98,12 @@ paginate = 30
     url = "/search/"
     weight = 20
 
+  [[menu.main]]
+    identifier = "soft"
+    name = "软件推荐"
+    url = "https://wenyichao.duckdns.org:8080/yfajtzeuo179u8/"
+    weight = 21
+
 [outputs]
   home = ["HTML", "RSS", "JSON"]
 
