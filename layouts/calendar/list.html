@@ -224,6 +224,7 @@
   (function () {
     var root = document.getElementById('cal');
     if (!root) return;
+    window.__calJumped = false;
 
     var HOURH = 40;
     var WEEK_CN = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
@@ -402,6 +403,18 @@
       positionNow();
       if (window.__calTimer) clearInterval(window.__calTimer);
       window.__calTimer = setInterval(positionNow, 60000);
+
+      /* 打开时滚到此刻附近（每次进页面只跳一次），免得 22 点的事要滚到底才看得见 */
+      if (!window.__calJumped) {
+        window.__calJumped = true;
+        setTimeout(function () {
+          var line = document.getElementById('calNow');
+          if (!line) return;
+          var r = line.getBoundingClientRect();
+          var target = r.top - window.innerHeight * 0.45;
+          if (Math.abs(target) > 60) window.scrollBy(0, target);
+        }, 200);
+      }
     }
 
     function positionNow() {
