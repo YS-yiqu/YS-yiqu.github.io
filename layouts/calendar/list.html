@@ -27,9 +27,12 @@
   .cal-wrap { --hourh: 40px; --gut: 56px; margin-bottom: 34px; }
   /* 显隐一律用这个类：站内某些样式会给 section 加 display，单靠 hidden 属性压不住 */
   .cal-off { display: none !important; }
-  /* 日历页比正文宽一点（只在本页生效；浏览器不支持 :has 时退回站点默认宽度） */
+  /* 日历页比正文宽一点（只在本页生效）。custom.css 里 .main/.nav/.footer 被 960px !important 压着，
+     这里要同样 !important + 更高优先级才盖得住；只在本页有 .cal-wrap 时生效，别的页面照旧 */
   @media (min-width: 900px) {
-    body:has(.cal-wrap) .main { max-width: 980px; }
+    body:has(.cal-wrap) .main,
+    body:has(.cal-wrap) .nav,
+    body:has(.cal-wrap) .footer { max-width: 1240px !important; }
   }
 
   .cal-head h1 { margin-bottom: 6px; }
@@ -108,6 +111,13 @@
   .cal-ev-place { font-size: 10px; color: var(--secondary); line-height: 1.4; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cal-ev-s { padding: 1px 4px 1px 6px; }
   .cal-ev-s .cal-ev-title { font-size: 10.5px; -webkit-line-clamp: 1; }
+  /* 一小时以内的事只有 38px 高，标题只给一行，别折行被切掉 */
+  .cal-ev-1l .cal-ev-title { -webkit-line-clamp: 1; }
+  /* 已完成：整块转灰、标题加删除线，注意力留给还没做的 */
+  .cal-ev-done { opacity: .82; }
+  .cal-ev-done .cal-ev-title { text-decoration: line-through; text-decoration-thickness: 1px; color: var(--secondary); }
+  .cal-ev-done .cal-ev-time { opacity: .75; }
+  .cal-ev-done.cal-ev-link .cal-ev-title { text-decoration: line-through; }
   /* 两件事撞在同一小时：格子对半分，字号收小一档 */
   .cal-ev-narrow { padding: 2px 4px 2px 5px; border-left-width: 2px; }
   .cal-ev-narrow .cal-ev-time { font-size: 9px; }
@@ -121,8 +131,7 @@
   .cal-dr-c a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
   /* 月视图 */
-  .cal-month { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--theme); }
-  .cal-mhead { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+  .cal-month { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--theme); }  .cal-mhead { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--border); }
   .cal-mhead span { text-align: center; font-size: 11px; color: var(--secondary); padding: 7px 0 6px; }
   .cal-mgrid { display: grid; grid-template-columns: repeat(7, 1fr); }
   .cal-md {
@@ -137,6 +146,9 @@
   .cal-me { display: flex; align-items: center; gap: 3px; font-size: 10px; line-height: 1.6; color: var(--secondary); white-space: nowrap; overflow: hidden; }
   .cal-me i { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: var(--c, #2d8cf0); }
   .cal-mmore { display: block; font-size: 10px; color: var(--secondary); padding-left: 8px; }
+  .cal-me-done span { text-decoration: line-through; text-decoration-thickness: 1px; opacity: .8; }
+  .cal-dr-c b.cal-done { color: var(--secondary); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .cal-dr-c b.cal-done a { color: inherit; }
 
   /* 标签图例 */
   .cal-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 2px 0; font-size: 11.5px; color: var(--secondary); }
@@ -237,6 +249,7 @@
     var WEEK_CN = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
     var TAG_C = { '工作': '#2d8cf0', '学习': '#0f9d8f', '生活': '#ff7a45', '通勤': '#8b5cf6', '运动': '#16a34a', '会议': '#e5484d', '休息': '#8a8f98', '待办': '#d4930b' };
     var PAL = ['#2d8cf0', '#0f9d8f', '#ff7a45', '#8b5cf6', '#e5484d', '#d4930b', '#0ea5e9', '#16a34a'];
+    var DONE_C = '#98a2b3';   /* 已完成统一用中性灰：不抢还没做的事的注意力 */
 
     function colorOf(tag) {
       if (!tag) return PAL[0];
@@ -280,11 +293,12 @@
         var allday = s === null;
         if (allday) { s = 0; e = 24 * 60; }
         if (e === null || e <= s) e = Math.min(24 * 60, s + 60);
+        var done = ['1', 'true', 'y', 'yes', 'done', '是', '已完成'].indexOf((r.done || '').trim().toLowerCase()) >= 0;
         EV.push({
-          d: d, key: ymd(d), s: s, e: e, allday: allday,
+          d: d, key: ymd(d), s: s, e: e, allday: allday, done: done,
           repeat: (r.repeat || '').trim(),
           title: r.title || '（未命名）', place: r.place || '', note: r.note || '',
-          tag: r.tag || '', url: (r.url || '').trim(), c: colorOf(r.tag)
+          tag: r.tag || '', url: (r.url || '').trim(), c: done ? DONE_C : colorOf(r.tag)
         });
       });
     } catch (err) { EV = []; }
@@ -341,14 +355,15 @@
       var hgt = Math.max(18, (e.s >= e.e ? 60 : e.e - e.s) / 60 * HOURH - 2);
       var w = 100 / n;
       var shortBlock = hgt < 36;
-      var tip = e.title + ' ' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + e.place : '') + (e.note ? '\n' + e.note : '') + (e.url ? '\n（点开看做法）' : '');
+      var oneLine = hgt < 50;
+      var tip = (e.done ? '✓ ' : '') + e.title + ' ' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + e.place : '') + (e.note ? '\n' + e.note : '') + (e.url ? '\n（点开看做法）' : '');
       var tag = e.url ? 'a' : 'div';
-      return '<' + tag + ' class="cal-ev' + (shortBlock ? ' cal-ev-s' : '') + (n > 1 ? ' cal-ev-narrow' : '') + (e.url ? ' cal-ev-link' : '') + '"' +
+      return '<' + tag + ' class="cal-ev' + (shortBlock ? ' cal-ev-s' : '') + (n > 1 ? ' cal-ev-narrow' : '') + (e.url ? ' cal-ev-link' : '') + (oneLine ? ' cal-ev-1l' : '') + (e.done ? ' cal-ev-done' : '') + '"' +
         ' style="top:' + top.toFixed(1) + 'px;height:' + hgt.toFixed(1) + 'px;left:calc(' + (e.lane * w).toFixed(3) + '% + 1px);width:calc(' + w.toFixed(3) + '% - 3px);--c:' + e.c + '"' +
         ' data-key="' + e.key + '" data-s="' + e.s + '" title="' + esc(tip) + '"' +
         (e.url ? ' href="' + esc(e.url) + '"' : '') + '>' +
         (shortBlock ? '' : '<div class="cal-ev-time">' + hm(e.s) + '–' + hm(e.e) + '</div>') +
-        '<div class="cal-ev-title">' + esc(e.title) + '</div>' +
+        '<div class="cal-ev-title">' + (e.done ? '✓ ' : '') + esc(e.title) + '</div>' +
         (hgt > 58 && e.place ? '<div class="cal-ev-place">' + esc(e.place) + '</div>' : '') +
         '</' + tag + '>';
     }
@@ -446,7 +461,7 @@
         var list = evOfDay(key);
         var cls = 'cal-md' + (d.getMonth() !== mm ? ' cal-mout' : '') + (key === ymd(TODAY) ? ' cal-today' : '');
         var evs = list.slice(0, 3).map(function (e) {
-          return '<span class="cal-me' + (e.url ? ' cal-me-link' : '') + '" style="--c:' + e.c + '"' + (e.url ? ' data-url="' + esc(e.url) + '"' : '') + '><i></i><span>' + (e.allday ? '全天 ' : hm(e.s) + ' ') + esc(e.title) + '</span></span>';
+          return '<span class="cal-me' + (e.url ? ' cal-me-link' : '') + (e.done ? ' cal-me-done' : '') + '" style="--c:' + e.c + '"' + (e.url ? ' data-url="' + esc(e.url) + '"' : '') + '><i></i><span>' + (e.allday ? '全天 ' : hm(e.s) + ' ') + (e.done ? '✓ ' : '') + esc(e.title) + '</span></span>';
         }).join('');
         var more = list.length > 3 ? '<span class="cal-mmore">+' + (list.length - 3) + '</span>' : '';
         html += '<button type="button" class="' + cls + '" data-day="' + key + '"><span class="cal-md-n">' + d.getDate() + '</span>' + evs + more + '</button>';
@@ -508,7 +523,7 @@
         var content = '';
         if (startEv.length) {
           content = startEv.map(function (e) {
-            return '<b>' + (e.url ? '<a href="' + esc(e.url) + '">' + esc(e.title) + '</a>' : esc(e.title)) + '</b><span class="cal-dr-m">' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + esc(e.place) : '') + '</span>' +
+            return '<b class="' + (e.done ? 'cal-done' : '') + '">' + (e.done ? '✓ ' : '') + (e.url ? '<a href="' + esc(e.url) + '">' + esc(e.title) + '</a>' : esc(e.title)) + '</b><span class="cal-dr-m">' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + esc(e.place) : '') + '</span>' +
               (e.note ? '<span class="cal-dr-note">' + esc(e.note) + '</span>' : '');
           }).join('');
         }
@@ -535,9 +550,12 @@
         if (i < 0) seen.push({ t: t, c: e.c });
       });
       if (!seen.length) { document.getElementById('calLegend').innerHTML = ''; return; }
+      var hasDone = EV.some(function (e) { return e.done; });
       document.getElementById('calLegend').innerHTML = seen.map(function (x) {
         return '<span class="cal-lg"><i style="--c:' + x.c + '"></i>' + esc(x.t) + '</span>';
-      }).join('') + '<span class="cal-lg"><i style="--c:#b9bcc2"></i>空白格＝空闲</span>';
+      }).join('') +
+        (hasDone ? '<span class="cal-lg"><i style="--c:' + DONE_C + '"></i>✓ 已完成（灰、带删除线）</span>' : '') +
+        '<span class="cal-lg"><i style="--c:#b9bcc2"></i>空白格＝空闲</span>';
     }
 
     function renderRange() {
