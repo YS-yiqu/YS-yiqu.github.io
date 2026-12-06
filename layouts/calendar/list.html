@@ -1,0 +1,624 @@
+{{- define "main" }}
+
+{{- /* 日历页（2026-12-06）：按小时排的一周日程，样式只作用于本页（.cal-* 前缀）。
+       数据来自 assets/schedule.csv：
+       date,start,end,title,place,note,tag
+       start 留空 = 全天；end 留空或早于 start = 开始后 1 小时。 */ -}}
+{{- $ev := slice }}
+{{- with resources.Get "schedule.csv" }}
+  {{- $rows := . | transform.Unmarshal }}
+  {{- if $rows }}
+    {{- $head := index $rows 0 }}
+    {{- range $r := after 1 $rows }}
+      {{- $has := false }}
+      {{- range $r }}{{ if . }}{{ $has = true }}{{ end }}{{ end }}
+      {{- if $has }}
+        {{- $o := dict }}
+        {{- range $i, $k := $head }}
+          {{- if lt $i (len $r) }}{{ $o = merge $o (dict (trim (index $head $i) " ") (trim (index $r $i) " ")) }}{{ end }}
+        {{- end }}
+        {{- if index $o "date" }}{{ $ev = $ev | append $o }}{{ end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+<style>
+  .cal-wrap { --hourh: 40px; --gut: 56px; margin-bottom: 34px; }
+  /* 显隐一律用这个类：站内某些样式会给 section 加 display，单靠 hidden 属性压不住 */
+  .cal-off { display: none !important; }
+  /* 日历页比正文宽一点（只在本页生效；浏览器不支持 :has 时退回站点默认宽度） */
+  @media (min-width: 900px) {
+    body:has(.cal-wrap) .main { max-width: 980px; }
+  }
+
+  .cal-head h1 { margin-bottom: 6px; }
+
+  /* 工具条：‹ 今天 › + 范围 | 周／月 */
+  .cal-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 14px 0 10px; }
+  .cal-nav { display: flex; align-items: center; gap: 6px; }
+  .cal-btn {
+    border: 1px solid var(--border); background: var(--entry); color: var(--primary);
+    border-radius: 7px; padding: 4px 11px; font: inherit; font-size: 13px; line-height: 1.5;
+    cursor: pointer; transition: background .15s ease, border-color .15s ease;
+  }
+  .cal-btn:hover { background: var(--code-bg); border-color: var(--tertiary); }
+  .cal-arrow { padding: 3px 9px 4px; font-size: 16px; }
+  .cal-range { margin-left: 6px; font-size: 14.5px; font-weight: 700; color: var(--primary); }
+  .cal-switch { display: flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+  .cal-switch button { border: 0; background: var(--entry); color: var(--secondary); padding: 4px 15px; font: inherit; font-size: 13px; cursor: pointer; }
+  .cal-switch button + button { border-left: 1px solid var(--border); }
+  .cal-switch button.on { background: #2d8cf0; color: #fff; }
+
+  /* 一周视图 */
+  .cal-week { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--theme); }
+  .cal-scroll { overflow-x: auto; }
+  .cal-inner { min-width: 640px; }
+  .cal-head-row { display: grid; grid-template-columns: var(--gut) repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+  .cal-dh {
+    background: none; border: 0; border-left: 1px solid var(--border); padding: 7px 2px 6px;
+    font: inherit; color: var(--secondary); cursor: pointer; text-align: center;
+  }
+  .cal-dh:hover { background: var(--code-bg); }
+  .cal-dw { display: block; font-size: 11px; letter-spacing: .06em; }
+  .cal-dn { display: inline-block; font-size: 14px; font-weight: 700; color: var(--primary); margin-top: 2px; padding: 0 6px; border-radius: 11px; line-height: 20px; }
+  .cal-dh.cal-today .cal-dw { color: #2d8cf0; font-weight: 700; }
+  .cal-dh.cal-today .cal-dn { background: #2d8cf0; color: #fff; }
+  .cal-dh.cal-sel { background: rgba(45, 140, 240, .07); }
+  .cal-dcnt { display: block; height: 13px; font-size: 10px; color: #2d8cf0; line-height: 13px; }
+
+  /* 全天行（只有存在全天事项时才出现） */
+  .cal-adrow { display: grid; grid-template-columns: var(--gut) repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+  .cal-adgut { font-size: 10px; color: var(--secondary); text-align: right; padding: 4px 6px 0 0; }
+  .cal-adcell { border-left: 1px solid var(--border); padding: 3px 3px; min-height: 22px; }
+  .cal-ad {
+    display: block; font-size: 11px; line-height: 1.5; padding: 1px 5px; margin-bottom: 2px;
+    border-radius: 4px; color: var(--primary);
+    background: rgba(45, 140, 240, .14); background: color-mix(in srgb, var(--c, #2d8cf0) 16%, transparent);
+  }
+
+  /* 小时格 */
+  .cal-canvas { display: grid; grid-template-columns: var(--gut) 1fr; }
+  .cal-gutter { position: relative; }
+  .cal-hl { position: absolute; right: 7px; font-size: 10.5px; color: var(--secondary); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+  .cal-hl-first { transform: none; }
+  .cal-cols { display: grid; grid-template-columns: repeat(7, 1fr); position: relative; }
+  .cal-col {
+    position: relative; border-left: 1px solid var(--border);
+    background-image: repeating-linear-gradient(180deg, var(--border) 0 1px, transparent 1px var(--hourh));
+  }
+  .cal-col.cal-wknd { background-color: rgba(120, 120, 120, .035); }
+  [data-theme="dark"] .cal-col.cal-wknd { background-color: rgba(255, 255, 255, .02); }
+
+  /* 当前时刻红线 */
+  .cal-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid #ea4335; z-index: 6; pointer-events: none; }
+  .cal-now::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: #ea4335; }
+
+  /* 事项块 */
+  .cal-ev {
+    position: absolute; box-sizing: border-box; padding: 3px 6px 3px 7px; overflow: hidden;
+    border-left: 3px solid var(--c, #2d8cf0); border-radius: 6px; cursor: pointer;
+    background: rgba(45, 140, 240, .12); background: color-mix(in srgb, var(--c, #2d8cf0) 13%, transparent);
+    text-align: left; transition: box-shadow .15s ease, filter .15s ease;
+  }
+  [data-theme="dark"] .cal-ev { background: color-mix(in srgb, var(--c, #2d8cf0) 26%, transparent); }
+  .cal-ev:hover { z-index: 5; box-shadow: 0 2px 12px rgba(0, 0, 0, .14); filter: saturate(1.15); }
+  .cal-ev-time { font-size: 10px; font-weight: 700; color: var(--c, #2d8cf0); line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .cal-ev-title { font-size: 11.5px; font-weight: 600; color: var(--primary); line-height: 1.35; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .cal-ev-place { font-size: 10px; color: var(--secondary); line-height: 1.4; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cal-ev-s { padding: 1px 4px 1px 6px; }
+  .cal-ev-s .cal-ev-title { font-size: 10.5px; -webkit-line-clamp: 1; }
+  /* 两件事撞在同一小时：格子对半分，字号收小一档 */
+  .cal-ev-narrow { padding: 2px 4px 2px 5px; border-left-width: 2px; }
+  .cal-ev-narrow .cal-ev-time { font-size: 9px; }
+  .cal-ev-narrow .cal-ev-title { font-size: 10px; }
+
+  /* 月视图 */
+  .cal-month { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--theme); }
+  .cal-mhead { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+  .cal-mhead span { text-align: center; font-size: 11px; color: var(--secondary); padding: 7px 0 6px; }
+  .cal-mgrid { display: grid; grid-template-columns: repeat(7, 1fr); }
+  .cal-md {
+    border-left: 1px solid var(--border); border-top: 1px solid var(--border);
+    min-height: 88px; padding: 4px 4px 5px; background: none; font: inherit; color: inherit;
+    text-align: left; cursor: pointer; display: block; overflow: hidden;
+  }
+  .cal-md:hover { background: var(--code-bg); }
+  .cal-md.cal-mout { opacity: .42; }
+  .cal-md-n { display: inline-block; font-size: 12px; font-weight: 700; color: var(--primary); line-height: 19px; padding: 0 5px; border-radius: 10px; }
+  .cal-md.cal-today .cal-md-n { background: #2d8cf0; color: #fff; }
+  .cal-me { display: flex; align-items: center; gap: 3px; font-size: 10px; line-height: 1.6; color: var(--secondary); white-space: nowrap; overflow: hidden; }
+  .cal-me i { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: var(--c, #2d8cf0); }
+  .cal-mmore { display: block; font-size: 10px; color: var(--secondary); padding-left: 8px; }
+
+  /* 标签图例 */
+  .cal-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 2px 0; font-size: 11.5px; color: var(--secondary); }
+  .cal-lg { display: inline-flex; align-items: center; gap: 5px; }
+  .cal-lg i { width: 8px; height: 8px; border-radius: 2px; background: var(--c, #2d8cf0); }
+
+  /* 空闲时段 */
+  .cal-idle { margin-top: 20px; }
+  .cal-h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+  .cal-h2 span { font-size: 12px; font-weight: 400; color: var(--secondary); }
+  .cal-idle-row { display: flex; gap: 10px; padding: 5px 0; border-top: 1px dashed var(--border); font-size: 12.5px; }
+  .cal-idle-d { flex: 0 0 74px; font-weight: 600; color: var(--primary); }
+  .cal-gap { display: inline-block; margin: 0 6px 4px 0; padding: 1px 7px; border-radius: 5px; background: var(--code-bg); color: var(--secondary); font-variant-numeric: tabular-nums; }
+  .cal-gap b { color: var(--primary); font-weight: 600; }
+  .cal-none { color: var(--secondary); font-size: 12.5px; }
+
+  /* 选中那天的逐小时表 */
+  .cal-day { margin-top: 22px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .cal-day-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 9px 12px; background: var(--code-bg); font-size: 13px; font-weight: 700; }
+  .cal-day-h span { font-size: 11.5px; font-weight: 400; color: var(--secondary); }
+  .cal-dr { display: flex; gap: 10px; padding: 2px 12px; min-height: 23px; border-top: 1px solid var(--border); font-size: 12.5px; align-items: flex-start; }
+  .cal-dr.cal-busy { background: rgba(45, 140, 240, .06); }
+  .cal-dr.cal-nowrow { background: rgba(45, 140, 240, .12); box-shadow: inset 3px 0 0 #2d8cf0; }
+  .cal-dr-t { flex: 0 0 46px; color: var(--secondary); font-variant-numeric: tabular-nums; font-size: 11.5px; padding-top: 1px; }
+  .cal-dr-c { flex: 1; min-width: 0; }
+  .cal-dr-c b { font-weight: 600; color: var(--primary); }
+  .cal-dr-m { color: var(--secondary); font-size: 11.5px; margin-left: 6px; }
+  .cal-dr-note { display: block; color: var(--secondary); font-size: 11.5px; line-height: 1.5; }
+  .cal-free { color: var(--secondary); opacity: .62; font-size: 11.5px; }
+  /* 手机上的一周要横向滑动，给个提示 */
+  .cal-swipe { display: none; margin: 0 2px 6px; font-size: 11px; color: var(--secondary); }
+  .cal-hint { margin-top: 16px; font-size: 11.5px; color: var(--secondary); line-height: 1.7; }
+
+  @media (max-width: 700px) {
+    .cal-wrap { --hourh: 44px; }
+    .cal-range { font-size: 13px; }
+    .cal-btn { padding: 4px 8px; }
+    .cal-swipe { display: block; }
+    .cal-md { min-height: 62px; }
+    .cal-md .cal-me span { display: none; }
+    .cal-md .cal-me { justify-content: flex-start; gap: 2px; flex-wrap: wrap; }
+  }
+</style>
+
+<div class="cal-wrap" id="cal" data-view="week"
+     data-events="{{ $ev | jsonify }}"
+     data-ws="{{ .Params.dayStart | default "08:00" }}"
+     data-we="{{ .Params.dayEnd | default "22:00" }}">
+  <header class="page-header cal-head">
+    {{- partial "breadcrumbs.html" . }}
+    <h1>{{ .Title }}</h1>
+    {{- if .Description }}
+    <div class="post-description">{{ .Description }}</div>
+    {{- end }}
+  </header>
+
+  <div class="cal-bar">
+    <div class="cal-nav">
+      <button type="button" class="cal-btn cal-arrow" id="calPrev" aria-label="上一页">‹</button>
+      <button type="button" class="cal-btn" id="calToday">今天</button>
+      <button type="button" class="cal-btn cal-arrow" id="calNext" aria-label="下一页">›</button>
+      <span class="cal-range" id="calRange">—</span>
+    </div>
+    <div class="cal-switch" id="calSwitch">
+      <button type="button" data-view="week" class="on">周</button>
+      <button type="button" data-view="month">月</button>
+    </div>
+  </div>
+
+  <div class="cal-week" id="calWeek">
+    <div class="cal-swipe">左右滑动看完整一周 →</div>
+    <div class="cal-scroll">
+      <div class="cal-inner" id="calInner">
+        <div class="cal-head-row" id="calHeadRow"></div>
+        <div id="calAdRow"></div>
+        <div class="cal-canvas" id="calCanvas"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cal-month cal-off" id="calMonth"></div>
+
+  <div class="cal-legend" id="calLegend"></div>
+
+  <section class="cal-idle cal-off" id="calIdle"></section>
+  <section class="cal-day cal-off" id="calDay"></section>
+
+  <p class="cal-hint">日程数据在仓库的 <b>assets/schedule.csv</b> 里，一行一件事：日期,开始,结束,标题,地点,备注,标签,重复；开始留空表示全天，重复列可填 daily／workdays／weekly（从该日期起往后生效）。空闲统计的起止时间在 <b>content/calendar/_index.md</b> 的 dayStart／dayEnd。要加、要改，把内容发我即可，不用你自己动手。</p>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('cal');
+    if (!root) return;
+
+    var HOURH = 40;
+    var WEEK_CN = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    var TAG_C = { '工作': '#2d8cf0', '学习': '#0f9d8f', '生活': '#ff7a45', '通勤': '#8b5cf6', '运动': '#16a34a', '会议': '#e5484d', '休息': '#8a8f98' };
+    var PAL = ['#2d8cf0', '#0f9d8f', '#ff7a45', '#8b5cf6', '#e5484d', '#d4930b', '#0ea5e9', '#16a34a'];
+
+    function colorOf(tag) {
+      if (!tag) return PAL[0];
+      if (TAG_C[tag]) return TAG_C[tag];
+      var h = 0;
+      for (var i = 0; i < tag.length; i++) h = (h * 31 + tag.charCodeAt(i)) >>> 0;
+      return PAL[h % PAL.length];
+    }
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    function ymd(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+    function parseDate(s) {
+      var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(s || '').trim());
+      return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+    }
+    function toMin(s) {
+      var m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim());
+      return m ? (+m[1]) * 60 + (+m[2]) : null;
+    }
+    function hm(min) { return p2(Math.floor(min / 60)) + ':' + p2(min % 60); }
+    function hlen(h) { return (Math.round(h * 10) / 10) + 'h'; }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function clone(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    function sow(d) {
+      var x = clone(d);
+      x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+      return x;
+    }
+
+    /* ---------- 数据 ---------- */
+    var EV = [];
+    try {
+      var raw = JSON.parse(root.getAttribute('data-events') || '[]');
+      raw.forEach(function (r) {
+        var d = parseDate(r.date);
+        if (!d) return;
+        var s = toMin(r.start), e = toMin(r.end);
+        var allday = s === null;
+        if (allday) { s = 0; e = 24 * 60; }
+        if (e === null || e <= s) e = Math.min(24 * 60, s + 60);
+        EV.push({
+          d: d, key: ymd(d), s: s, e: e, allday: allday,
+          repeat: (r.repeat || '').trim(),
+          title: r.title || '（未命名）', place: r.place || '', note: r.note || '',
+          tag: r.tag || '', c: colorOf(r.tag)
+        });
+      });
+    } catch (err) { EV = []; }
+
+    /* 重复规则：daily 每天、workdays 周一到周五、weekly 每周同一星期几；
+       都从 date 那天起往后生效。 */
+    function hits(x, d) {
+      if (x.key === ymd(d)) return true;
+      if (!x.repeat || d < x.d) return false;
+      var dow = d.getDay();
+      if (x.repeat === 'daily') return true;
+      if (x.repeat === 'workdays') return dow >= 1 && dow <= 5;
+      if (x.repeat === 'weekly') return dow === x.d.getDay();
+      return false;
+    }
+
+    function evOfDay(key) {
+      var d = parseDate(key);
+      if (!d) return [];
+      return EV.filter(function (x) { return hits(x, d); }).sort(function (a, b) { return a.s - b.s || a.e - b.e; });
+    }
+
+    var TODAY = clone(new Date());
+    var state = { view: 'week', week: sow(TODAY), month: new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), day: clone(TODAY) };
+
+    /* ---------- 一周 ---------- */
+    function weekDays() {
+      var out = [];
+      for (var i = 0; i < 7; i++) out.push(new Date(state.week.getFullYear(), state.week.getMonth(), state.week.getDate() + i));
+      return out;
+    }
+
+    function startHourOf(days) {
+      var min = 6 * 60;
+      days.forEach(function (d) {
+        evOfDay(ymd(d)).forEach(function (e) { if (!e.allday && e.s < min) min = e.s; });
+      });
+      return Math.max(0, Math.floor(min / 60));
+    }
+
+    function lanes(list) {
+      var tails = [];
+      list.forEach(function (e) {
+        var l = 0;
+        while (l < tails.length && tails[l] > e.s) l++;
+        tails[l] = e.e;
+        e.lane = l;
+      });
+      return Math.max(1, tails.length);
+    }
+
+    function blockHtml(e, startH, n) {
+      var top = (e.s - startH * 60) / 60 * HOURH;
+      var hgt = Math.max(18, (e.s >= e.e ? 60 : e.e - e.s) / 60 * HOURH - 2);
+      var w = 100 / n;
+      var shortBlock = hgt < 36;
+      var tip = e.title + ' ' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + e.place : '') + (e.note ? '\n' + e.note : '');
+      return '<div class="cal-ev' + (shortBlock ? ' cal-ev-s' : '') + (n > 1 ? ' cal-ev-narrow' : '') + '"' +
+        ' style="top:' + top.toFixed(1) + 'px;height:' + hgt.toFixed(1) + 'px;left:calc(' + (e.lane * w).toFixed(3) + '% + 1px);width:calc(' + w.toFixed(3) + '% - 3px);--c:' + e.c + '"' +
+        ' data-key="' + e.key + '" data-s="' + e.s + '" title="' + esc(tip) + '">' +
+        (shortBlock ? '' : '<div class="cal-ev-time">' + hm(e.s) + '–' + hm(e.e) + '</div>') +
+        '<div class="cal-ev-title">' + esc(e.title) + '</div>' +
+        (hgt > 58 && e.place ? '<div class="cal-ev-place">' + esc(e.place) + '</div>' : '') +
+        '</div>';
+    }
+
+    function renderWeek() {
+      var days = weekDays();
+      var startH = startHourOf(days);
+      var rows = 24 - startH;
+      var todayKey = ymd(TODAY);
+      var selKey = ymd(state.day);
+
+      /* 表头 */
+      var head = '<div class="cal-corner"></div>';
+      var adCells = '';
+      var anyAd = false;
+      days.forEach(function (d) {
+        var key = ymd(d);
+        var list = evOfDay(key);
+        var busy = 0;
+        list.forEach(function (e) { if (!e.allday) busy += (e.e - e.s) / 60; });
+        head += '<button type="button" class="cal-dh' + (key === todayKey ? ' cal-today' : '') + (key === selKey ? ' cal-sel' : '') + '" data-day="' + key + '">' +
+          '<span class="cal-dw">' + WEEK_CN[(d.getDay() + 6) % 7] + '</span>' +
+          '<span class="cal-dn">' + (d.getMonth() + 1) + '/' + d.getDate() + '</span>' +
+          '<span class="cal-dcnt">' + (busy ? hlen(busy) : '') + '</span>' +
+          '</button>';
+        var ads = list.filter(function (e) { return e.allday; });
+        if (ads.length) anyAd = true;
+        adCells += '<div class="cal-adcell">' + ads.map(function (e) {
+          return '<span class="cal-ad" style="--c:' + e.c + '">' + esc(e.title) + '</span>';
+        }).join('') + '</div>';
+      });
+      document.getElementById('calHeadRow').innerHTML = head;
+      document.getElementById('calAdRow').innerHTML = anyAd ? '<div class="cal-adrow"><div class="cal-adgut">全天</div>' + adCells + '</div>' : '';
+
+      /* 小时格 */
+      var gut = '';
+      for (var h = startH; h <= 23; h++) {
+        var gtop = (h - startH) * HOURH;
+        gut += '<span class="cal-hl' + (h === startH ? ' cal-hl-first' : '') + '" style="top:' + (h === startH ? 5 : gtop) + 'px">' + p2(h) + ':00</span>';
+      }
+      var cols = '';
+      days.forEach(function (d) {
+        var key = ymd(d);
+        var list = evOfDay(key).filter(function (e) { return !e.allday; });
+        var n = lanes(list);
+        var inner = list.map(function (e) { return blockHtml(e, startH, n); }).join('');
+        var isToday = key === todayKey;
+        if (isToday) {
+          var now = new Date();
+          var top = (now.getHours() * 60 + now.getMinutes() - startH * 60) / 60 * HOURH;
+          if (top >= 0) inner = '<div class="cal-now" id="calNow"></div>' + inner;
+        }
+        cols += '<div class="cal-col' + (d.getDay() === 0 || d.getDay() === 6 ? ' cal-wknd' : '') + '" data-day="' + key + '" style="height:' + (rows * HOURH) + 'px">' + inner + '</div>';
+      });
+      document.getElementById('calCanvas').innerHTML =
+        '<div class="cal-gutter" style="height:' + (rows * HOURH) + 'px">' + gut + '</div>' +
+        '<div class="cal-cols" style="height:' + (rows * HOURH) + 'px">' + cols + '</div>';
+
+      /* 红线位置（每分钟自己走） */
+      window.__calStartH = startH;
+      positionNow();
+      if (window.__calTimer) clearInterval(window.__calTimer);
+      window.__calTimer = setInterval(positionNow, 60000);
+    }
+
+    function positionNow() {
+      var line = document.getElementById('calNow');
+      if (!line || typeof window.__calStartH !== 'number') return;
+      var now = new Date();
+      var top = (now.getHours() * 60 + now.getMinutes() - window.__calStartH * 60) / 60 * HOURH;
+      line.style.top = top.toFixed(1) + 'px';
+    }
+
+    /* ---------- 月 ---------- */
+    function renderMonth() {
+      var first = new Date(state.month.getFullYear(), state.month.getMonth(), 1);
+      var gridStart = sow(first);
+      var mm = state.month.getMonth();
+      var html = '<div class="cal-mhead">' + WEEK_CN.map(function (w) { return '<span>' + w + '</span>'; }).join('') + '</div><div class="cal-mgrid">';
+      for (var i = 0; i < 42; i++) {
+        var d = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        var key = ymd(d);
+        var list = evOfDay(key);
+        var cls = 'cal-md' + (d.getMonth() !== mm ? ' cal-mout' : '') + (key === ymd(TODAY) ? ' cal-today' : '');
+        var evs = list.slice(0, 3).map(function (e) {
+          return '<span class="cal-me" style="--c:' + e.c + '"><i></i><span>' + (e.allday ? '全天 ' : hm(e.s) + ' ') + esc(e.title) + '</span></span>';
+        }).join('');
+        var more = list.length > 3 ? '<span class="cal-mmore">+' + (list.length - 3) + '</span>' : '';
+        html += '<button type="button" class="' + cls + '" data-day="' + key + '"><span class="cal-md-n">' + d.getDate() + '</span>' + evs + more + '</button>';
+      }
+      html += '</div>';
+      document.getElementById('calMonth').innerHTML = html;
+    }
+
+    /* ---------- 空闲时段 ---------- */
+    function gapsOf(list, a, b) {
+      var busy = list.filter(function (e) { return !e.allday; }).map(function (e) {
+        return [Math.max(e.s, a), Math.min(e.e, b)];
+      }).filter(function (x) { return x[1] > x[0]; }).sort(function (x, y) { return x[0] - y[0]; });
+      var merged = [];
+      busy.forEach(function (x) {
+        var last = merged[merged.length - 1];
+        if (last && x[0] <= last[1]) last[1] = Math.max(last[1], x[1]);
+        else merged.push([x[0], x[1]]);
+      });
+      var out = [], cur = a;
+      merged.forEach(function (x) { if (x[0] > cur) out.push([cur, x[0]]); cur = Math.max(cur, x[1]); });
+      if (cur < b) out.push([cur, b]);
+      return { gaps: out.filter(function (g) { return g[1] - g[0] >= 60; }), busy: merged };
+    }
+
+    function renderIdle() {
+      var box = document.getElementById('calIdle');
+      var days = weekDays();
+      var A = toMin(root.getAttribute('data-ws')) || 8 * 60;
+      var B = toMin(root.getAttribute('data-we')) || 22 * 60;
+      var busySum = 0, rowsHtml = '';
+      days.forEach(function (d) {
+        var r = gapsOf(evOfDay(ymd(d)), A, B);
+        var used = r.busy.reduce(function (s, x) { return s + (x[1] - x[0]); }, 0);
+        busySum += used;
+        var chips = r.gaps.length ? r.gaps.map(function (g) {
+          return '<span class="cal-gap">' + hm(g[0]) + '–' + hm(g[1]) + ' <b>' + hlen((g[1] - g[0]) / 60) + '</b></span>';
+        }).join('') : '<span class="cal-none">没有整段的空闲</span>';
+        rowsHtml += '<div class="cal-idle-row"><span class="cal-idle-d">' + WEEK_CN[(d.getDay() + 6) % 7] + ' ' + (d.getMonth() + 1) + '/' + d.getDate() + '</span><span>' + chips + '</span></div>';
+      });
+      var total = (B - A) / 60 * 7;
+      var isThisWeek = ymd(state.week) === ymd(sow(TODAY));
+      box.innerHTML = '<h2 class="cal-h2">' + (isThisWeek ? '本周空闲时段' : '这一周的空闲时段') + '<span>' + hm(A) + '–' + hm(B) + ' · 已排 ' + hlen(busySum / 60) + '，空闲 ' + hlen(total - busySum / 60) + '</span></h2>' + rowsHtml;
+      show(box, true);
+    }
+
+    /* ---------- 选中那天的逐小时 ---------- */
+    function renderDay() {
+      var box = document.getElementById('calDay');
+      var d = state.day, key = ymd(d);
+      var list = evOfDay(key);
+      var hasEarly = list.some(function (e) { return !e.allday && e.s < 6 * 60; });
+      var h0 = hasEarly ? 0 : 6;
+      var rows = '';
+      for (var h = h0; h <= 23; h++) {
+        var start = h * 60, end = (h + 1) * 60;
+        var active = list.filter(function (e) { return !e.allday && e.s <= start && e.e > start; });
+        var startEv = list.filter(function (e) { return !e.allday && Math.floor(e.s / 60) === h && e.s < e.e; });
+        var content = '';
+        if (startEv.length) {
+          content = startEv.map(function (e) {
+            return '<b>' + esc(e.title) + '</b><span class="cal-dr-m">' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + esc(e.place) : '') + '</span>' +
+              (e.note ? '<span class="cal-dr-note">' + esc(e.note) + '</span>' : '');
+          }).join('');
+        }
+        rows += '<div class="cal-dr' + (active.length ? ' cal-busy' : '') + (key === ymd(TODAY) && new Date().getHours() === h ? ' cal-nowrow' : '') + '">' +
+          '<span class="cal-dr-t">' + p2(h) + ':00</span>' +
+          '<span class="cal-dr-c">' + (content || (active.length ? '' : '<span class="cal-free">空闲</span>')) + '</span>' +
+          '</div>';
+      }
+      var ads = list.filter(function (e) { return e.allday; });
+      var adHtml = ads.length ? '<div class="cal-idle-row"><span class="cal-idle-d">全天</span><span>' + ads.map(function (e) { return '<span class="cal-gap">' + esc(e.title) + '</span>'; }).join('') + '</span></div>' : '';
+      var busy = 0;
+      list.forEach(function (e) { if (!e.allday) busy += (e.e - e.s) / 60; });
+      box.innerHTML = '<div class="cal-day-h">' + d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + WEEK_CN[(d.getDay() + 6) % 7] +
+        '<span>已排 ' + hlen(busy) + (list.length ? '' : ' · 这天还没排事') + '</span></div>' + adHtml + rows;
+      show(box, true);
+    }
+
+    /* ---------- 图例、标题、切换 ---------- */
+    function renderLegend() {
+      var seen = [];
+      EV.forEach(function (e) {
+        var t = e.tag || '未分类';
+        var i = seen.map(function (x) { return x.t; }).indexOf(t);
+        if (i < 0) seen.push({ t: t, c: e.c });
+      });
+      if (!seen.length) { document.getElementById('calLegend').innerHTML = ''; return; }
+      document.getElementById('calLegend').innerHTML = seen.map(function (x) {
+        return '<span class="cal-lg"><i style="--c:' + x.c + '"></i>' + esc(x.t) + '</span>';
+      }).join('') + '<span class="cal-lg"><i style="--c:#b9bcc2"></i>空白格＝空闲</span>';
+    }
+
+    function renderRange() {
+      var el = document.getElementById('calRange');
+      if (state.view === 'month') {
+        el.textContent = state.month.getFullYear() + '年' + (state.month.getMonth() + 1) + '月';
+        return;
+      }
+      var a = state.week, b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6);
+      var head = a.getFullYear() + '年' + (a.getMonth() + 1) + '月' + a.getDate() + '日';
+      var tail = (a.getFullYear() !== b.getFullYear() ? b.getFullYear() + '年' : '') + (b.getMonth() + 1) + '月' + b.getDate() + '日';
+      el.textContent = head + ' – ' + tail;
+    }
+
+    function show(el, on) {
+      if (!el) return;
+      if (on) { el.classList.remove('cal-off'); el.hidden = false; }
+      else { el.classList.add('cal-off'); el.hidden = true; }
+    }
+
+    function render() {
+      root.setAttribute('data-view', state.view);
+      var isWeek = state.view === 'week';
+      show(document.getElementById('calWeek'), isWeek);
+      show(document.getElementById('calMonth'), !isWeek);
+      show(document.getElementById('calIdle'), isWeek);
+      show(document.getElementById('calDay'), isWeek);
+      var btns = document.querySelectorAll('#calSwitch button');
+      for (var i = 0; i < btns.length; i++) btns[i].className = btns[i].getAttribute('data-view') === state.view ? 'on' : '';
+      if (isWeek) { renderWeek(); renderIdle(); renderDay(); } else { renderMonth(); }
+      renderRange();
+      renderLegend();
+    }
+
+    /* ---------- 交互 ---------- */
+    function selectDay(key) {
+      var d = parseDate(key);
+      if (!d) return;
+      state.day = d;
+      state.week = sow(d);
+      if (state.view !== 'week') state.view = 'week';
+      render();
+    }
+
+    root.addEventListener('click', function (ev) {
+      var dh = ev.target.closest ? ev.target.closest('.cal-dh') : null;
+      if (dh) { selectDay(dh.getAttribute('data-day')); return; }
+      var md = ev.target.closest ? ev.target.closest('.cal-md') : null;
+      if (md) { selectDay(md.getAttribute('data-day')); return; }
+      var blk = ev.target.closest ? ev.target.closest('.cal-ev') : null;
+      if (blk) {
+        state.day = parseDate(blk.getAttribute('data-key')) || state.day;
+        renderDay();
+        var panel = document.getElementById('calDay');
+        if (panel && panel.getBoundingClientRect().top > window.innerHeight - 80) {
+          panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+    });
+
+    document.getElementById('calPrev').addEventListener('click', function () {
+      if (state.view === 'month') state.month = new Date(state.month.getFullYear(), state.month.getMonth() - 1, 1);
+      else state.week = new Date(state.week.getFullYear(), state.week.getMonth(), state.week.getDate() - 7);
+      render();
+    });
+    document.getElementById('calNext').addEventListener('click', function () {
+      if (state.view === 'month') state.month = new Date(state.month.getFullYear(), state.month.getMonth() + 1, 1);
+      else state.week = new Date(state.week.getFullYear(), state.week.getMonth(), state.week.getDate() + 7);
+      render();
+    });
+    document.getElementById('calToday').addEventListener('click', function () {
+      state.week = sow(TODAY);
+      state.month = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
+      state.day = clone(TODAY);
+      render();
+    });
+    document.getElementById('calSwitch').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button') : null;
+      if (!b) return;
+      var v = b.getAttribute('data-view');
+      if (v === state.view) return;
+      state.view = v;
+      if (v === 'month') state.month = new Date(state.day.getFullYear(), state.day.getMonth(), 1);
+      render();
+    });
+
+    /* 键盘：← → 翻页，T 回今天（只绑一次，Turbo 换页不重复） */
+    if (!window.__calKeys) {
+      window.__calKeys = true;
+      document.addEventListener('keydown', function (ev) {
+        var r = document.getElementById('cal');
+        if (!r || !document.body.contains(r)) return;
+        var t = ev.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        var prev = document.getElementById('calPrev'), next = document.getElementById('calNext'), today = document.getElementById('calToday');
+        if (ev.key === 'ArrowLeft' && prev) prev.click();
+        else if (ev.key === 'ArrowRight' && next) next.click();
+        else if ((ev.key === 't' || ev.key === 'T') && today) today.click();
+      });
+    }
+
+    render();
+  })();
+</script>
+
+{{- end }}{{/* end main */}}
