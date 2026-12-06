@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>装 Jellyfin 看片子</title>
+<style>
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background:#111; color:#eee; margin:0; padding:32px 20px; text-align:center; }
+  h1 { font-size: 22px; margin: 8px 0 28px; }
+  a.dl { display:block; margin: 16px auto; max-width: 320px; padding: 18px 12px; border-radius: 10px;
+      background:#00a4dc; color:#fff; text-decoration:none; font-size: 20px; }
+  a.tv { background:#2b6cb0; }
+  p.note { color:#999; font-size: 14px; line-height: 1.7; margin-top: 24px; }
+  #wx { display:none; background:#2a2a2a; border:1px solid #444; border-radius:12px; padding:20px 16px; margin: 0 auto 24px; max-width: 340px; text-align:left; line-height:1.8; font-size:16px; }
+  #wx b { color:#ffd479; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+  <h1>装 Jellyfin 看片子</h1>
+
+  <div id="wx">
+    <p style="margin:0 0 10px"><b>微信里装不了软件。</b></p>
+    <p style="margin:0">点屏幕右上角的 <b>…</b>，选「<b>在浏览器打开</b>」，<br>再回来点下载就能装了。</p>
+  </div>
+
+  <div id="btns">
+    <a class="dl" href="jellyfin-android.apk">安卓手机点这里下载</a>
+    <a class="dl tv" href="jellyfin-androidtv.apk">电视点这里下载</a>
+  </div>
+
+  <p class="note">下载完点安装。手机提示「不允许安装未知应用」就点允许。<br>苹果手机不用这个，去 App Store 搜 Swiftfin。</p>
+
+<script>
+  if (/MicroMessenger/i.test(navigator.userAgent)) {
+    document.getElementById('wx').style.display = 'block';
+    document.getElementById('btns').className = 'hidden';
+  }
+</script>
+</body>
+</html>
