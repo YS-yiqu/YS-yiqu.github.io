@@ -112,6 +112,13 @@
   .cal-ev-narrow { padding: 2px 4px 2px 5px; border-left-width: 2px; }
   .cal-ev-narrow .cal-ev-time { font-size: 9px; }
   .cal-ev-narrow .cal-ev-title { font-size: 10px; }
+  /* 挂了链接的块：整块可点，标题下带虚线下划线 */
+  a.cal-ev { color: inherit; text-decoration: none; }
+  a.cal-ev:hover { filter: saturate(1.15); }
+  .cal-ev-link .cal-ev-title { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .cal-me-link { cursor: pointer; }
+  .cal-me-link:hover span { text-decoration: underline; }
+  .cal-dr-c a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
   /* 月视图 */
   .cal-month { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--theme); }
@@ -277,7 +284,7 @@
           d: d, key: ymd(d), s: s, e: e, allday: allday,
           repeat: (r.repeat || '').trim(),
           title: r.title || '（未命名）', place: r.place || '', note: r.note || '',
-          tag: r.tag || '', c: colorOf(r.tag)
+          tag: r.tag || '', url: (r.url || '').trim(), c: colorOf(r.tag)
         });
       });
     } catch (err) { EV = []; }
@@ -334,14 +341,16 @@
       var hgt = Math.max(18, (e.s >= e.e ? 60 : e.e - e.s) / 60 * HOURH - 2);
       var w = 100 / n;
       var shortBlock = hgt < 36;
-      var tip = e.title + ' ' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + e.place : '') + (e.note ? '\n' + e.note : '');
-      return '<div class="cal-ev' + (shortBlock ? ' cal-ev-s' : '') + (n > 1 ? ' cal-ev-narrow' : '') + '"' +
+      var tip = e.title + ' ' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + e.place : '') + (e.note ? '\n' + e.note : '') + (e.url ? '\n（点开看做法）' : '');
+      var tag = e.url ? 'a' : 'div';
+      return '<' + tag + ' class="cal-ev' + (shortBlock ? ' cal-ev-s' : '') + (n > 1 ? ' cal-ev-narrow' : '') + (e.url ? ' cal-ev-link' : '') + '"' +
         ' style="top:' + top.toFixed(1) + 'px;height:' + hgt.toFixed(1) + 'px;left:calc(' + (e.lane * w).toFixed(3) + '% + 1px);width:calc(' + w.toFixed(3) + '% - 3px);--c:' + e.c + '"' +
-        ' data-key="' + e.key + '" data-s="' + e.s + '" title="' + esc(tip) + '">' +
+        ' data-key="' + e.key + '" data-s="' + e.s + '" title="' + esc(tip) + '"' +
+        (e.url ? ' href="' + esc(e.url) + '"' : '') + '>' +
         (shortBlock ? '' : '<div class="cal-ev-time">' + hm(e.s) + '–' + hm(e.e) + '</div>') +
         '<div class="cal-ev-title">' + esc(e.title) + '</div>' +
         (hgt > 58 && e.place ? '<div class="cal-ev-place">' + esc(e.place) + '</div>' : '') +
-        '</div>';
+        '</' + tag + '>';
     }
 
     function renderWeek() {
@@ -437,7 +446,7 @@
         var list = evOfDay(key);
         var cls = 'cal-md' + (d.getMonth() !== mm ? ' cal-mout' : '') + (key === ymd(TODAY) ? ' cal-today' : '');
         var evs = list.slice(0, 3).map(function (e) {
-          return '<span class="cal-me" style="--c:' + e.c + '"><i></i><span>' + (e.allday ? '全天 ' : hm(e.s) + ' ') + esc(e.title) + '</span></span>';
+          return '<span class="cal-me' + (e.url ? ' cal-me-link' : '') + '" style="--c:' + e.c + '"' + (e.url ? ' data-url="' + esc(e.url) + '"' : '') + '><i></i><span>' + (e.allday ? '全天 ' : hm(e.s) + ' ') + esc(e.title) + '</span></span>';
         }).join('');
         var more = list.length > 3 ? '<span class="cal-mmore">+' + (list.length - 3) + '</span>' : '';
         html += '<button type="button" class="' + cls + '" data-day="' + key + '"><span class="cal-md-n">' + d.getDate() + '</span>' + evs + more + '</button>';
@@ -499,7 +508,7 @@
         var content = '';
         if (startEv.length) {
           content = startEv.map(function (e) {
-            return '<b>' + esc(e.title) + '</b><span class="cal-dr-m">' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + esc(e.place) : '') + '</span>' +
+            return '<b>' + (e.url ? '<a href="' + esc(e.url) + '">' + esc(e.title) + '</a>' : esc(e.title)) + '</b><span class="cal-dr-m">' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + esc(e.place) : '') + '</span>' +
               (e.note ? '<span class="cal-dr-note">' + esc(e.note) + '</span>' : '');
           }).join('');
         }
@@ -577,9 +586,14 @@
       var dh = ev.target.closest ? ev.target.closest('.cal-dh') : null;
       if (dh) { selectDay(dh.getAttribute('data-day')); return; }
       var md = ev.target.closest ? ev.target.closest('.cal-md') : null;
-      if (md) { selectDay(md.getAttribute('data-day')); return; }
+      if (md) {
+        var ml = ev.target.closest('.cal-me[data-url]');
+        if (ml) { window.location.href = ml.getAttribute('data-url'); return; }
+        selectDay(md.getAttribute('data-day')); return;
+      }
       var blk = ev.target.closest ? ev.target.closest('.cal-ev') : null;
       if (blk) {
+        if (blk.getAttribute('href')) return;   /* 挂了链接的块：交给浏览器跳转 */
         state.day = parseDate(blk.getAttribute('data-key')) || state.day;
         renderDay();
         var panel = document.getElementById('calDay');
