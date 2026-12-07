@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>错题本 V1.0</title>
+<title>错题本 V1.1</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJiZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMC42IiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJmNmY5ZSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxNDMyNGEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImFtYmVyIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2Y0Yjc1NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODg4MWQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDxyZWN0IHg9IjQwIiB5PSI0MCIgd2lkdGg9Ijk0NCIgaGVpZ2h0PSI5NDQiIHJ4PSIyMTAiIGZpbGw9InVybCgjYmcpIi8+CiAgPHBhdGggZD0iTTE2NCAzNDAgQyAyODIgMjgyLCA0MjAgMjgyLCA1MTIgMzU2IEMgNjA0IDI4MiwgNzQyIDI4MiwgODYwIDM0MCBMIDg2MCA3MzAgQyA3NDIgNjcyLCA2MDQgNjcyLCA1MTIgNzQ2IEMgNDIwIDY3MiwgMjgyIDY3MiwgMTY0IDczMCBaIiBmaWxsPSIjZmZmZmZmIi8+CiAgPHBhdGggZD0iTTUxMiAzNTggTCA1MTIgNzQ0IiBzdHJva2U9IiNjOWQ3ZTQiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik01OTYgNTU2IEwgNjU0IDYxNiBMIDc2MiA0NzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNhbWJlcikiIHN0cm9rZS13aWR0aD0iNzQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8L3N2Zz4=">
 <style>
 :root{
@@ -240,6 +240,22 @@ footer{text-align:center;color:#9aa9b8;font-size:12px;margin-top:26px}
   .sc-name{font-size:12.5px;color:#5b6c7e}
   .sc-grade{font-size:26px;font-weight:800;line-height:1.2}
   .sc-meta{font-size:11.5px;color:#8a97a4}
+  .tthead h3{margin:0 0 6px;font-size:14px}
+  .ttwrap{overflow-x:auto;border:1px solid #e7eef4;border-radius:12px;background:#fff}
+  table.tt{border-collapse:collapse;width:100%;min-width:540px;font-size:13px}
+  table.tt th,table.tt td{border-bottom:1px solid #eef2f6;border-right:1px solid #f2f5f8;padding:7px 6px;text-align:center}
+  table.tt th{background:#f7f9fb;font-weight:600;color:#42566b;font-size:12.5px}
+  table.tt th i{display:block;font-style:normal;font-size:10px;color:#c9821f;font-weight:400}
+  table.tt td.tt-time,table.tt th.tt-time{width:104px;text-align:right;padding-right:10px;color:#5b6c7e;
+    font-variant-numeric:tabular-nums;font-size:12px;background:#fbfcfd;position:sticky;left:0;z-index:1}
+  .tt-tag{display:block;font-style:normal;font-size:10px;color:#a3aeba;margin-top:1px}
+  table.tt .tt-today{background:#fdf6ea}
+  table.tt tr.tt-noon td{background:#fafbfc}
+  table.tt tr.tt-night td{background:#f6f9fc}
+  table.tt tr.tt-peiyou td{background:#fdf8ef}
+  .tt-s{display:inline-block;min-width:26px;padding:2px 7px;border-radius:6px;font-weight:600;
+    color:#fff;background:var(--c);font-size:12.5px;line-height:1.4}
+  tr.tt-noon .tt-s{background:#e8edf2;color:#7d8b9a}
 @media (max-width:560px){
   .hero{flex-direction:column;gap:12px}
   .hero-side{flex-direction:row;justify-content:space-between;border-left:0;border-top:1px dashed var(--line);padding:12px 0 0}
@@ -264,7 +280,7 @@ footer{text-align:center;color:#9aa9b8;font-size:12px;margin-top:26px}
         <svg viewBox="0 0 32 32" fill="none"><path d="M6 7.5c3-1.6 6.2-1.6 9.2.6v17c-3-2.2-6.2-2.2-9.2-.6z" fill="#fff"/><path d="M26 7.5c-3-1.6-6.2-1.6-9.2.6v17c3-2.2 6.2-2.2 9.2-.6z" fill="#fff" opacity=".9"/><path d="M18.6 15.4l2.1 2.2 4.1-4.4" stroke="#f4b757" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <div>
-        <h1>错题本 <span style="font-size:14px;font-weight:600;color:#c9821f;border:1px solid #e8cfa4;border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px">V1.0</span></h1>
+        <h1>错题本 <span style="font-size:14px;font-weight:600;color:#c9821f;border:1px solid #e8cfa4;border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px">V1.1</span></h1>
         <div class="sub">成绩记录 · 错题分析 · 同类题</div>
       </div>
     </div>
@@ -281,6 +297,7 @@ footer{text-align:center;color:#9aa9b8;font-size:12px;margin-top:26px}
     <button data-view="growth" class="on" role="tab">个人成长</button>
     <button data-view="exams" role="tab">成绩单</button>
     <button data-view="wrongs" role="tab">错题本</button>
+    <button data-view="timetable" role="tab">课程表</button>
     <button data-view="methods" role="tab">答题方法</button>
     <button data-view="stats" role="tab">学习分析</button>
   </nav>
@@ -328,6 +345,10 @@ footer{text-align:center;color:#9aa9b8;font-size:12px;margin-top:26px}
 
     <section id="view-growth" hidden>
       <div id="growthBox"></div>
+    </section>
+
+    <section id="view-timetable" hidden>
+      <div id="ttBox"></div>
     </section>
 
     <section id="view-methods" hidden>
@@ -550,7 +571,7 @@ function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ a
 function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 /* ---------- render ---------- */
-function renderAll(){ renderTabs(); renderHero(); renderExams(); renderSubjectBar(); renderWrongs(); renderMethods(); renderGrowth(); renderStats(); renderSubjects(); }
+function renderAll(){ renderTabs(); renderHero(); renderExams(); renderSubjectBar(); renderWrongs(); renderTimetable(); renderMethods(); renderGrowth(); renderStats(); renderSubjects(); }
 
 function renderTabs(){
   document.querySelectorAll('.tabs button').forEach(function(b){
@@ -558,6 +579,7 @@ function renderTabs(){
   });
   document.getElementById('view-exams').hidden = UI.view !== 'exams';
   document.getElementById('view-wrongs').hidden = UI.view !== 'wrongs';
+  document.getElementById('view-timetable').hidden = UI.view !== 'timetable';
   document.getElementById('view-methods').hidden = UI.view !== 'methods';
   document.getElementById('view-growth').hidden = UI.view !== 'growth';
   document.getElementById('view-stats').hidden = UI.view !== 'stats';
@@ -808,6 +830,61 @@ function renderGrowth(){
     }).join('') + '</div></div>';
 
   box.innerHTML = html;
+}
+
+
+/* ---------- 课程表 ---------- */
+var TT = {
+  cols: ['周一', '周二', '周三', '周四', '周五'],
+  rows: [
+    {t: '7:20–8:00',  c: ['语', '外', '外', '语', '地·生']},
+    {t: '8:30–9:10',  c: ['外', '语', '物', '数', '物']},
+    {t: '9:25–10:05', c: ['物', '语', '语', '数', '语']},
+    {t: '10:35–11:15', c: ['语', '历', '语', '语', '数']},
+    {t: '11:30–12:10', c: ['政', '生', '数', '语', '数']},
+    {t: '1:00–1:50',  c: ['午休', '午休', '午休', '午休', '习'], noon: true},
+    {t: '2:00–2:40',  c: ['数', '外', '外', '外', '外']},
+    {t: '2:50–3:30',  c: ['数', '物', '政', '体', '历']},
+    {t: '3:45–4:25',  c: ['体', '数', '地', '外', '地']},
+    {t: '4:35–5:15',  c: ['音', '数', '班', '生', '综']},
+    {t: '6:20–7:00',  c: ['数', '语', '数', '物', '外'], night: 1},
+    {t: '7:10–7:50',  c: ['数', '语', '数', '物', '外'], night: 2},
+    {t: '8:00–9:00',  c: ['数', '外', '数', '物', '语'], peiyou: true}
+  ]
+};
+var TT_C = {
+  '语': '#2f6f9e', '数': '#c9821f', '外': '#6f6bb0', '物': '#1f8a8a',
+  '生': '#6b8e23', '政': '#8a6d3b', '历': '#5b6c7e', '地': '#2f8f5b',
+  '体': '#d4a017', '音': '#a05a9a', '班': '#7d8b9a', '综': '#4a6fa5',
+  '习': '#8a97a4', '午休': '#b9c2cc'
+};
+function ttColor(t){
+  if (!t) return '#b9c2cc';
+  if (TT_C[t]) return TT_C[t];
+  var k = String(t).replace(/[0-9]/g, '');
+  return TT_C[k] || '#7d8b9a';
+}
+function renderTimetable(){
+  var box = document.getElementById('ttBox');
+  if (!box || box.dataset.done) return;
+  var today = (new Date().getDay() + 6) % 7;   /* 0 = 周一 */
+  var head = '<tr><th class="tt-time">时间</th>' + TT.cols.map(function (c, i) {
+    return '<th class="' + (i === today ? 'tt-today' : '') + '">' + c + (i === today ? '<i>今天</i>' : '') + '</th>';
+  }).join('') + '</tr>';
+  var body = TT.rows.map(function (r) {
+    var cls = r.noon ? 'tt-noon' : (r.night ? 'tt-night' : (r.peiyou ? 'tt-peiyou' : ''));
+    var tag = r.night ? '<em class="tt-tag">晚自习 ' + (r.night === 1 ? '一节' : '二节') + '</em>'
+            : (r.peiyou ? '<em class="tt-tag">培优</em>' : '');
+    return '<tr class="' + cls + '"><td class="tt-time">' + r.t + tag + '</td>' + r.c.map(function (v, i) {
+      return '<td class="' + (i === today ? 'tt-today' : '') + '">' +
+        '<span class="tt-s" style="--c:' + ttColor(v) + '">' + esc(v) + '</span></td>';
+    }).join('') + '</tr>';
+  }).join('');
+  box.innerHTML = '<div class="card tthead"><h3>一周课程表</h3>' +
+    '<p class="muted">周一到周五，上午四节、下午三节，晚上两节晚自习，八点到九点还有培优。今天那一列会标出来。</p></div>' +
+    '<div class="ttwrap"><table class="tt">' + head + body + '</table></div>' +
+    '<p class="hint" style="font-size:11.5px;color:#8a97a4;margin-top:10px">照手写那张抄的：<b>晚自习一节/二节</b>指当天晚自习的第一、第二节；<b>培优</b>是晚八点到九点那一节；地·生是周五早读两科连排。</p>';
+  box.dataset.done = '1';
 }
 
 function statusText(s){ return s === 'mastered' ? '已掌握' : (s === 'reviewing' ? '复习中' : '未掌握'); }
