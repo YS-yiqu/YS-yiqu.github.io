@@ -626,6 +626,20 @@ SEED.wrongs.push(
    status:'new', createdAt:'2026-12-08'}
 );
 
+
+SEED.wrongs.push(
+  {id:'w-mat-24', examId:'e-mat1', subject:'数学', no:'24', type:'解答题 · 几何证明', method:'',
+   knowledge:'等边三角形 / 旋转构造 / 共线', title:'等边三角形 + 三点共线，猜想 CF、CG 与 OC 的关系',
+   question:'已知点 A(a,0)，B(b,0)（其中 a>0，b<0），点 C 为 y 轴正半轴上一点。（2）如图2，当 OA=OB 时，点 F 为线段 OC 上一点（不含端点），以 AF 为边在 AF 上方作等边三角形 AFG，若 B、C、G 三点共线，猜想 CF、CG 与 OC 之间数量关系，并证明。',
+   myAnswer:'只写了一半，没写出结论，也没证出来',
+   answer:'思路：绕 A 把 △AFC 旋转 60°（或构造等边三角形作旋转），使 AF 落到 AG、C 落到 C′，由旋转全等得 C′G＝CF；再证 C、G、C′ 三点共线，把 CF 与 CG 拼到同一条直线上，最后与 OC 比较得出关系（完整结论以老师讲的为准）。',
+   reason:'卡在“没有思路”。这类题看到“等边三角形”四个字就该想到旋转 60°，她还没有建立“等边三角形＝旋转 60°”的条件反射。',
+   analysis:'初中几何里，凡是出现等边三角形、正方形，标准的辅助线就是“绕某个顶点旋转 60°（或 90°）”，把分散的两条线段搬到一起。这道题的三个已知是：OA=OB（等腰直角三角形背景）、等边三角形 AFG、B、C、G 三点共线。旋转之后能得到一组全等三角形，进而把 CF 转化成 C′G，共线的条件正好把 C′、G、C 放在一条直线上，线段就能相加减了。',
+   fix:'记一句口诀：见等边，转六十；见正方形，转九十。旋转的目的是“搬家”——把要求的两条线段搬到同一条直线或同一个三角形里。',
+   similar:[{q:'正方形 ABCD 中，E 为 BC 上一点，F 为 CD 上一点，∠EAF=45°，求证 EF=BE+DF。', a:'把 △ABE 绕 A 旋转 90° 到 △ADG，证 E、D、G 共线，得 EF=FG=DF+DG=DF+BE。'}],
+   status:'new', createdAt:'2026-12-08'}
+);
+
 function mergeSeed(){
   var added = 0;
   (SEED.exams||[]).forEach(function(e){
