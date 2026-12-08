@@ -518,8 +518,8 @@ SEED.wrongs.push(
 SEED.exams.push(
   {id:'e-phy8', subject:'物理', name:'第八章《力》测试卷（人教版八下）', date:'', full:70, score:62, wrongCount:4,
    note:'选择 12 题 × 2 分（24）+ 填空 4 题（10）+ 实验探究 5 题（21）+ 综合应用 2 题（15）。得分 62，扣 8 分：11 题（-2）、16 题（-2）、21 题（-2）、23 题（-2）。', createdAt:'2026-12-08'},
-  {id:'e-mat1', subject:'数学', name:'整式乘法和因式分解 阶段检测', date:'', full:120, score:103, wrongCount:1,
-   note:'满分 120，得分 103，扣 17 分。第 17 题扣 2 分（符号），其余 15 分待补。', createdAt:'2026-12-08'}
+  {id:'e-mat1', subject:'数学', name:'整式乘法和因式分解 阶段检测', date:'', full:120, score:103, wrongCount:6,
+   note:'满分 120，得分 103，扣 17 分：选择 9、10 各 3 分，填空 16 题 3 分，解答 17 题 2 分、18 题 2 分、24 题 4 分。', createdAt:'2026-12-08'}
 );
 SEED.wrongs.push(
   {id:'w-phy8-16', examId:'e-phy8', subject:'物理', no:'16', type:'填空题', method:'',
@@ -575,6 +575,30 @@ SEED.wrongs.push(
    analysis:'四个项目都靠反作用力：跳板跳水，人压跳板、跳板弹人；赛艇，桨向后推水、水向前推船；跳远，脚向后蹬地、地面给人向前的力；火箭，燃气向后喷、箭体向前。判断标准只有一条——这个项目是不是靠“给对方一个力、对方还一个力”来获得动力的。',
    fix:'遇到“假如没有相互作用”这类题，挨个问：它前进的动力从哪来？只要动力来自“推别人、别人推回来”，就离不开相互作用。',
    similar:[{q:'人走路时，脚向后蹬地，人为什么能向前走？', a:'脚给地一个向后的力，地给人一个向前的反作用力，人靠这个力前进。'}],
+   status:'new', createdAt:'2026-12-08'}
+);
+
+
+SEED.wrongs.push(
+  {id:'w-mat-9', examId:'e-mat1', subject:'数学', no:'9', type:'选择题', method:'',
+   knowledge:'完全平方公式 / 整体代入', title:'已知 m²=4n+a、n²=4m+a，求 (m+n)²',
+   question:'已知 m²=4n+a，n²=4m+a，则 m²+2mn+n² 的值为（　　）A.与a值有关　B.4　C.8　D.16',
+   myAnswer:'（她的选项待补，本题扣 3 分）',
+   answer:'D.16',
+   reason:'没有先做差把 a 消掉，看到 a 就以为答案和 a 有关，选了 A。',
+   analysis:'两个等式相减：m²−n²=4(n−m)，即 (m−n)(m+n)=−4(m−n)。当 m≠n 时可约去 (m−n)，得 m+n=−4，于是 m²+2mn+n²=(m+n)²=16。这类题的关键动作是“两式相减消去常数项”。',
+   fix:'见到“两个式子结构相同、右边常数一样”的题，先相减，把多余的字母消掉，剩下的就是 (m±n) 这类整体。',
+   similar:[{q:'已知 x²=2y+3，y²=2x+3，且 x≠y，求 x+y。', a:'两式相减：(x−y)(x+y)=2(y−x)，约去 x−y 得 x+y=−2。'}],
+   status:'new', createdAt:'2026-12-08'},
+  {id:'w-mat-10', examId:'e-mat1', subject:'数学', no:'10', type:'选择题', method:'',
+   knowledge:'消元 / 配方求最值', title:'x+y+z=4 时 xy+2yz+xz 的最大值',
+   question:'设实数 x、y、z 满足 x+y+z=4，则代数式 xy+2yz+xz 的最大值是（　　）A.6　B.8　C.10　D.12',
+   myAnswer:'（她的选项待补，本题扣 3 分）',
+   answer:'B.8',
+   reason:'没把三个字母消到一个，直接代几个数试，试出来偏小或偏大。',
+   analysis:'把式子按 y+z 整理：xy+2yz+xz=x(y+z)+2yz。令 y+z=4−x，则 yz≤(y+z)²/4=(4−x)²/4，所以原式≤x(4−x)+(4−x)²/2。再令 t=4−x，得 4t−t²/2，在 t=4 时取最大值 8，此时 x=0，y=z=2。',
+   fix:'多个字母的最值题，固定“先消元、再用不等式或配方”这两步：把式子整理成只含一个“和”和一个“积”，用 yz≤(和)²/4 放缩。',
+   similar:[{q:'若 x+y=6，求 xy 的最大值。', a:'xy≤((x+y)/2)²=9，当 x=y=3 时取到。'}],
    status:'new', createdAt:'2026-12-08'}
 );
 
