@@ -1096,7 +1096,7 @@ function renderWrongs(){
         (w.similar && w.similar.length ? '<div class="block"><h4>同类题</h4>' + sim + (w.tip ? '<div class="hint" style="margin-top:8px">' + esc(w.tip) + '</div>' : '') + '</div>' : '') +
         (w.image ? '<div class="photo"><a href="' + w.image + '" target="_blank" rel="noopener"><img src="' + w.image + '" alt="原题照片"></a><div class="hint">点图片可看大图</div></div>' : '') +
       '</details>' +
-      '<div class="w-foot"><button class="btn tiny" data-act="jyeoo">去菁优网搜同类题</button>' +
+      '<div class="w-foot"><a class="btn tiny" href="https://www.jyeoo.com/" target="_blank" rel="noopener" data-act="jyeoo">去菁优网搜同类题</a>' +
         (w.ref ? '<a class="btn tiny" href="' + esc(w.ref) + '" target="_blank" rel="noopener">菁优网同类题</a>' : '') +
         '<button class="btn tiny" data-act="edit-wrong">编辑</button>' +
         '<button class="btn tiny" data-act="review">又复习了一遍</button>' +
@@ -1332,7 +1332,6 @@ document.querySelector('.tabs').addEventListener('click', function(ev){
       var card = jy.closest('[data-id]'); var w = S.wrongs.filter(function(x){ return x.id === (card && card.getAttribute('data-id')); })[0];
       var txt = w ? (w.kw || w.question || w.title || '') : '';
       try { navigator.clipboard.writeText(txt); } catch(e){}
-      window.open('https://www.jyeoo.com/', '_blank');
       return;
     }
     var gm = ev.target.closest('[data-act="goto-method"]');
