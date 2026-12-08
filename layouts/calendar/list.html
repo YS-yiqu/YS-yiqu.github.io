@@ -1,27 +1,11 @@
 {{- define "main" }}
 
 {{- /* 日历页（2026-12-06）：按小时排的一周日程，样式只作用于本页（.cal-* 前缀）。
-       数据来自 assets/schedule.csv：
-       date,start,end,title,place,note,tag
+       数据 assets/schedule.enc 是 AES-256-GCM 密文，由 日历数据\publish-calendar.py 生成。
+       页面里只有密文，密钥在本机浏览器 localStorage 里，解开后才渲染。
        start 留空 = 全天；end 留空或早于 start = 开始后 1 小时。 */ -}}
-{{- $ev := slice }}
-{{- with resources.Get "schedule.csv" }}
-  {{- $rows := . | transform.Unmarshal }}
-  {{- if $rows }}
-    {{- $head := index $rows 0 }}
-    {{- range $r := after 1 $rows }}
-      {{- $has := false }}
-      {{- range $r }}{{ if . }}{{ $has = true }}{{ end }}{{ end }}
-      {{- if $has }}
-        {{- $o := dict }}
-        {{- range $i, $k := $head }}
-          {{- if lt $i (len $r) }}{{ $o = merge $o (dict (trim (index $head $i) " ") (trim (index $r $i) " ")) }}{{ end }}
-        {{- end }}
-        {{- if index $o "date" }}{{ $ev = $ev | append $o }}{{ end }}
-      {{- end }}
-    {{- end }}
-  {{- end }}
-{{- end }}
+{{- $blob := "" }}
+{{- with resources.Get "schedule.enc" }}{{ $blob = .Content }}{{ end }}
 
 <style>
   .cal-wrap { --hourh: 40px; --gut: 56px; margin-bottom: 34px; }
@@ -191,10 +175,39 @@
     .cal-md .cal-me span { display: none; }
     .cal-md .cal-me { justify-content: flex-start; gap: 2px; flex-wrap: wrap; }
   }
+  /* 锁屏：页面里只有密文，这里只是拿密钥的地方 */
+  .cal-wrap.cal-locked .cal-bar,
+  .cal-wrap.cal-locked .cal-week,
+  .cal-wrap.cal-locked .cal-month,
+  .cal-wrap.cal-locked .cal-legend,
+  .cal-wrap.cal-locked .cal-idle,
+  .cal-wrap.cal-locked .cal-day,
+  .cal-wrap.cal-locked .cal-hint { display: none !important; }
+  .cal-lock { display: flex; justify-content: center; padding: 34px 0 48px; }
+  .cal-lock-box {
+    width: min(430px, 100%); box-sizing: border-box; text-align: center;
+    border: 1px solid var(--border); border-radius: 14px; background: var(--entry);
+    padding: 30px 26px 24px;
+  }
+  .cal-lock-ico { width: 42px; height: 42px; margin: 0 auto 12px; display: block; color: #2d8cf0; }
+  .cal-lock-box h2 { margin: 0 0 6px; font-size: 19px; }
+  .cal-lock-sub { margin: 0 0 18px; font-size: 12.5px; line-height: 1.75; color: var(--secondary); }
+  .cal-lock-in {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 8px; background: var(--theme); color: var(--primary);
+  }
+  .cal-lock-in:focus { outline: none; border-color: #2d8cf0; }
+  .cal-lock-btn {
+    width: 100%; margin-top: 10px; padding: 10px 12px; font: inherit; font-size: 14px; font-weight: 600;
+    color: #fff; background: #2d8cf0; border: 0; border-radius: 8px; cursor: pointer;
+  }
+  .cal-lock-btn:hover { background: #2478d4; }
+  .cal-lock-btn:disabled { opacity: .6; cursor: default; }
+  .cal-lock-msg { min-height: 18px; margin: 10px 0 0; font-size: 12px; color: #c94f4f; }
 </style>
 
-<div class="cal-wrap" id="cal" data-view="week"
-     data-events="{{ $ev | jsonify }}"
+<div class="cal-wrap cal-locked" id="cal" data-view="week"
+     data-blob="{{ $blob }}"
      data-ws="{{ .Params.dayStart | default "08:00" }}"
      data-we="{{ .Params.dayEnd | default "22:00" }}">
   <header class="page-header cal-head">
@@ -204,6 +217,21 @@
     <div class="post-description">{{ .Description }}</div>
     {{- end }}
   </header>
+
+  <div class="cal-lock cal-off" id="calLock">
+    <div class="cal-lock-box">
+      <svg class="cal-lock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="4" y="10" width="16" height="10" rx="2"></rect>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+        <circle cx="12" cy="15" r="1.1" fill="currentColor" stroke="none"></circle>
+      </svg>
+      <h2>日历已加密</h2>
+      <p class="cal-lock-sub">日程只在你自己的浏览器里解开。第一次打开粘贴密钥，这台设备会记住。</p>
+      <input class="cal-lock-in" id="calKey" type="password" placeholder="粘贴密钥" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+      <button class="cal-lock-btn" type="button" id="calUnlock">解锁</button>
+      <p class="cal-lock-msg" id="calLockMsg"></p>
+    </div>
+  </div>
 
   <div class="cal-bar">
     <div class="cal-nav">
@@ -236,11 +264,11 @@
   <section class="cal-idle cal-off" id="calIdle"></section>
   <section class="cal-day cal-off" id="calDay"></section>
 
-  <p class="cal-hint">日程数据在仓库的 <b>assets/schedule.csv</b> 里，一行一件事：日期,开始,结束,标题,地点,备注,标签,重复；开始留空表示全天，重复列可填 daily／workdays／weekly（从该日期起往后生效）。空闲统计的起止时间在 <b>content/calendar/_index.md</b> 的 dayStart／dayEnd。要加、要改，把内容发我即可，不用你自己动手。</p>
+  <p class="cal-hint">日程数据以密文随页面发布，只有带密钥的浏览器能解开；空闲统计的起止时间在 <b>content/calendar/_index.md</b> 的 dayStart／dayEnd。要加、要改，把内容发我即可，不用你自己动手。</p>
 </div>
 
 <script>
-  (function () {
+  function calBoot() {
     var root = document.getElementById('cal');
     if (!root) return;
     window.__calJumped = false;
@@ -663,6 +691,82 @@
     }
 
     render();
+  }
+
+  /* ---------- 解锁 ----------
+     页面里只有密文；密钥试对了才把明细写回 data-events 并让 calBoot 渲染。
+     密钥 32 字节，base64url，存在 localStorage，本机下次直接进。 */
+  (function () {
+    var root = document.getElementById('cal');
+    var lock = document.getElementById('calLock');
+    var inp = document.getElementById('calKey');
+    var btn = document.getElementById('calUnlock');
+    var msg = document.getElementById('calLockMsg');
+    if (!root || !lock || !inp || !btn) return;
+
+    var LS = 'cal.key.v1';
+
+    function b64d(s) {
+      s = String(s || '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      var bin = atob(s), out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function showLock(text) {
+      lock.classList.remove('cal-off');
+      root.classList.add('cal-locked');
+      if (text) msg.textContent = text;
+      setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
+    }
+
+    async function unlock(keyStr) {
+      var raw = b64d(keyStr);
+      if (raw.length !== 32) throw new Error('bad key length');
+      var k = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
+      var blob = JSON.parse(root.getAttribute('data-blob') || '{}');
+      if (!blob.n || !blob.c) throw new Error('no cipher');
+      var pt = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: b64d(blob.n), additionalData: new TextEncoder().encode('cal-v1') },
+        k, b64d(blob.c)
+      );
+      var ev = JSON.parse(new TextDecoder().decode(pt));
+      root.setAttribute('data-events', JSON.stringify(ev));
+      lock.classList.add('cal-off');
+      root.classList.remove('cal-locked');
+      calBoot();
+    }
+
+    var saved = '';
+    try { saved = localStorage.getItem(LS) || ''; } catch (e) {}
+
+    if (saved) {
+      unlock(saved).catch(function () {
+        try { localStorage.removeItem(LS); } catch (e) {}
+        showLock('这台设备存的密钥对不上，请重新粘贴。');
+      });
+    } else {
+      showLock('');
+    }
+
+    async function submit() {
+      var v = inp.value.trim();
+      if (!v) return;
+      btn.disabled = true;
+      msg.textContent = '';
+      try {
+        await unlock(v);
+        try { localStorage.setItem(LS, v); } catch (e) {}
+        inp.value = '';
+      } catch (e) {
+        msg.textContent = '密钥不对，再试一次（注意大小写，别带多余空格）。';
+        btn.disabled = false;
+      }
+    }
+
+    btn.addEventListener('click', submit);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
   })();
 </script>
 
