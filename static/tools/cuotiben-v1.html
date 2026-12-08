@@ -532,7 +532,7 @@ SEED.exams.push(
    note:'满分 120，得分 103，扣 17 分：选择 9、10 各 3 分，填空 16 题 3 分，解答 17 题 2 分、18 题 2 分、24 题 4 分。', createdAt:'2026-12-08'}
 );
 SEED.wrongs.push(
-  {id:'w-phy8-16', examId:'e-phy8', subject:'物理', no:'16', type:'填空题', method:'',
+  {id:'w-phy8-16', kw:'月球 引力 六分之一 举起', ref:'https://www.jyeoo.com/shiti/483db105-8715-4615-bb57-b87cb0fd3025', examId:'e-phy8', subject:'物理', no:'16', type:'填空题', method:'',
    knowledge:'重力 / 质量与重力', title:'月球上的重力换算',
    question:'中国探月工程……已知物体在月球表面受到的引力约等于在地球表面受到的引力的六分之一。一名质量为 60kg 的宇航员在地球上最多能举起 1000N 的重物，登上月球后，该宇航员的质量为___kg，该宇航员的重力为___N，在月球表面他最多能举起在地球上重___N 的物体。',
    myAnswer:'60；600；6000',
@@ -542,7 +542,7 @@ SEED.wrongs.push(
    fix:'这类题抓住两句话：质量走到哪儿都不变；重力要跟着当地 g 走。凡是“举起”“搬起”，举的是质量，问重力就要乘回当地 g。',
    similar:[{q:'同一物体从地球带到月球，质量、重力怎么变？', a:'质量不变；重力变为原来的约六分之一。'}],
    status:'new', createdAt:'2026-12-08'},
-  {id:'w-phy8-21', examId:'e-phy8', subject:'物理', no:'21', type:'实验探究题', method:'',
+  {id:'w-phy8-21', kw:'弹簧 伸长量 拉力 关系 图像', ref:'https://www.jyeoo.com/shiti/e1054d5f-3415-4f15-858a-88d625fbe6d7', examId:'e-phy8', subject:'物理', no:'21', type:'实验探究题', method:'',
    knowledge:'弹簧测力计 / 伸长量', title:'弹簧长度与伸长量的读数',
    question:'探究弹簧伸长量 x 与拉力 F 的关系。（1）弹簧挂在刻度尺旁静止时如图乙，此时弹簧长度为___cm；（2）挂上钩码后……弹簧的伸长量 x=___cm。',
    myAnswer:'6.00；2.5',
@@ -552,7 +552,7 @@ SEED.wrongs.push(
    fix:'做弹簧实验题，先写一行：原长 L₀＝___，挂码后 L＝___，伸长量 x＝L－L₀。把三个量分开写，读数就不会串。',
    similar:[{q:'一根原长 10cm 的弹簧挂 2N 钩码后长 12cm，劲度系数是多少？', a:'x=2cm=0.02m，k=F/x=2/0.02=100N/m。'}],
    status:'new', createdAt:'2026-12-08'},
-  {id:'w-phy8-23', examId:'e-phy8', subject:'物理', no:'23', type:'综合应用题', method:'',
+  {id:'w-phy8-23', kw:'屋顶 积雪 总重力 雪 样品 密度', ref:'https://www.jyeoo.com/shiti/77b91047-3a15-1554-85cf-a33976251a35', examId:'e-phy8', subject:'物理', no:'23', type:'综合应用题', method:'',
    knowledge:'密度 / 重力', title:'屋顶积雪的总重力与单位',
    question:'小明想知道屋顶的雪有多重。（1）②将杯子里装满水，用弹簧测力计测出总重为___N；（2）求杯中雪的样品密度；（3）若屋顶面积为 100m²，雪的厚度为 30cm，则屋顶的雪的总重力是多少？',
    myAnswer:'2.2；0.4×10³ kg/m³；G=1.2×10⁵ kg',
@@ -576,7 +576,7 @@ SEED.wrongs.push(
 
 
 SEED.wrongs.push(
-  {id:'w-phy8-11', examId:'e-phy8', subject:'物理', no:'11', type:'选择题', method:'',
+  {id:'w-phy8-11', kw:'力的作用是相互的 跳板 赛艇', ref:'https://www.jyeoo.com/shiti/02dc3a10-a154-4015-ab58-ddd569a257e3', examId:'e-phy8', subject:'物理', no:'11', type:'选择题', method:'',
    knowledge:'力作用的相互性', title:'假如力的作用不是相互的，哪些项目没法进行',
    question:'奥运会的许多比赛项目都与“力的作用是相互的”这一知识有关，假如“力的作用不是相互的”，在①跳板跳水 ②赛艇 ③跳远 ④发射火箭这些项目中，将无法进行的是（　　）A.只有①②③　B.只有①②④　C.只有①③④　D.①②③④都是',
    myAnswer:'B（只有①②④）',
@@ -1096,7 +1096,8 @@ function renderWrongs(){
         (w.similar && w.similar.length ? '<div class="block"><h4>同类题</h4>' + sim + (w.tip ? '<div class="hint" style="margin-top:8px">' + esc(w.tip) + '</div>' : '') + '</div>' : '') +
         (w.image ? '<div class="photo"><a href="' + w.image + '" target="_blank" rel="noopener"><img src="' + w.image + '" alt="原题照片"></a><div class="hint">点图片可看大图</div></div>' : '') +
       '</details>' +
-      '<div class="w-foot"><button class="btn tiny" data-act="jyeoo">去菁优网查这道题</button>' +
+      '<div class="w-foot"><button class="btn tiny" data-act="jyeoo">去菁优网搜同类题</button>' +
+        (w.ref ? '<a class="btn tiny" href="' + esc(w.ref) + '" target="_blank" rel="noopener">菁优网同类题</a>' : '') +
         '<button class="btn tiny" data-act="edit-wrong">编辑</button>' +
         '<button class="btn tiny" data-act="review">又复习了一遍</button>' +
         '<button class="btn tiny danger" data-act="del-wrong">删除</button>' +
@@ -1329,7 +1330,7 @@ document.querySelector('.tabs').addEventListener('click', function(ev){
     var jy = ev.target.closest('[data-act="jyeoo"]');
     if (jy){
       var card = jy.closest('[data-id]'); var w = S.wrongs.filter(function(x){ return x.id === (card && card.getAttribute('data-id')); })[0];
-      var txt = w ? (w.question || w.title || '') : '';
+      var txt = w ? (w.kw || w.question || w.title || '') : '';
       try { navigator.clipboard.writeText(txt); } catch(e){}
       window.open('https://www.jyeoo.com/', '_blank');
       return;
