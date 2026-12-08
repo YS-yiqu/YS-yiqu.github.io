@@ -260,6 +260,16 @@ footer{text-align:center;color:#9aa9b8;font-size:12px;margin-top:26px}
   .tt-s{display:inline-block;min-width:26px;padding:2px 7px;border-radius:6px;font-weight:600;
     color:#fff;background:var(--c);font-size:12.5px;line-height:1.4}
   tr.tt-noon .tt-s{background:#e8edf2;color:#7d8b9a}
+  /* 小学生好用：字大一点、按钮大一点、要点一眼能看见 */
+  body{font-size:15px}
+  .tabs button{font-size:14.5px;padding:11px 6px}
+  .wrong h3{font-size:17px;line-height:1.5}
+  .wrong .q{font-size:14.5px;line-height:1.8}
+  .answers .bad b,.answers .good b{font-size:15px;line-height:1.7}
+  .answers>div{padding:10px 12px}
+  .w-foot .btn{font-size:13px;padding:7px 12px}
+  .w-head .tag{font-size:11.5px}
+  .sbtn{font-size:15px;padding:10px 20px}
 @media (max-width:560px){
   .hero{flex-direction:column;gap:12px}
   .hero-side{flex-direction:row;justify-content:space-between;border-left:0;border-top:1px dashed var(--line);padding:12px 0 0}
@@ -298,12 +308,12 @@ footer{text-align:center;color:#9aa9b8;font-size:12px;margin-top:26px}
   </header>
 
   <nav class="tabs" role="tablist">
-    <button data-view="growth" class="on" role="tab">个人成长</button>
-    <button data-view="exams" role="tab">成绩单</button>
-    <button data-view="wrongs" role="tab">错题本</button>
-    <button data-view="timetable" role="tab">课程表</button>
-    <button data-view="methods" role="tab">答题方法</button>
-    <button data-view="stats" role="tab">学习分析</button>
+    <button data-view="growth" class="on" role="tab">我的等级</button>
+    <button data-view="exams" role="tab">考试成绩</button>
+    <button data-view="wrongs" role="tab">错题</button>
+    <button data-view="timetable" role="tab">我的课表</button>
+    <button data-view="methods" role="tab">答题窍门</button>
+    <button data-view="stats" role="tab">学习情况</button>
   </nav>
 
   <main>
@@ -1086,7 +1096,8 @@ function renderWrongs(){
         (w.similar && w.similar.length ? '<div class="block"><h4>同类题</h4>' + sim + (w.tip ? '<div class="hint" style="margin-top:8px">' + esc(w.tip) + '</div>' : '') + '</div>' : '') +
         (w.image ? '<div class="photo"><a href="' + w.image + '" target="_blank" rel="noopener"><img src="' + w.image + '" alt="原题照片"></a><div class="hint">点图片可看大图</div></div>' : '') +
       '</details>' +
-      '<div class="w-foot"><button class="btn tiny" data-act="edit-wrong">编辑</button>' +
+      '<div class="w-foot"><button class="btn tiny" data-act="jyeoo">去菁优网查这道题</button>' +
+        '<button class="btn tiny" data-act="edit-wrong">编辑</button>' +
         '<button class="btn tiny" data-act="review">又复习了一遍</button>' +
         '<button class="btn tiny danger" data-act="del-wrong">删除</button>' +
         (exam ? '<span class="muted" style="margin-left:auto;align-self:center">来自：' + esc(exam.name) + '</span>' : '') +
@@ -1315,6 +1326,14 @@ function saveWrong(id){
 
 /* ---------- top bar ---------- */
 document.querySelector('.tabs').addEventListener('click', function(ev){
+    var jy = ev.target.closest('[data-act="jyeoo"]');
+    if (jy){
+      var card = jy.closest('[data-id]'); var w = S.wrongs.filter(function(x){ return x.id === (card && card.getAttribute('data-id')); })[0];
+      var txt = w ? (w.question || w.title || '') : '';
+      try { navigator.clipboard.writeText(txt); } catch(e){}
+      window.open('https://www.jyeoo.com/', '_blank');
+      return;
+    }
     var gm = ev.target.closest('[data-act="goto-method"]');
     if (gm){ UI.view = 'methods'; renderAll(); var el = document.getElementById('m-' + gm.getAttribute('data-method')); if (el) el.scrollIntoView({block:'center'}); return; }
   var b = ev.target.closest('button[data-view]'); if (!b) return;
