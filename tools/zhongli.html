@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>质量、重力与 9.8 是怎么来的</title>
+<style>
+  :root{
+    --bg:#f4f7fa; --card:#fff; --ink:#1b2b3a; --sub:#5b6c7e; --line:#e3ebf3;
+    --blue:#0d5c8c; --blue2:#e8f1fa; --orange:#b45309; --orange2:#fff4e5;
+    --gray:#64748b; --green:#1d6b33; --green2:#eef8f0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.85 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+  header{text-align:center;margin:10px 0 26px}
+  header h1{font-size:27px;margin:0 0 8px;letter-spacing:.5px}
+  header p{margin:0;color:var(--sub);font-size:14px}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin:0 0 22px}
+  .toc b{display:block;font-size:13px;color:var(--sub);font-weight:600;margin-bottom:8px}
+  .toc a{display:inline-block;margin:3px 14px 3px 0;color:var(--blue);text-decoration:none;font-size:14.5px}
+  .toc a:hover{text-decoration:underline}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;margin:0 0 18px}
+  h2{font-size:19px;margin:0 0 14px;padding-left:12px;border-left:4px solid var(--blue)}
+  h3{font-size:16px;margin:18px 0 8px;color:var(--blue)}
+  p{margin:0 0 12px}
+  .lead{font-size:17px}
+  .hl{background:#fff3d6;border-radius:4px;padding:0 4px}
+  .formula{background:var(--blue2);border-radius:12px;padding:14px 16px;margin:14px 0;
+           font-size:20px;text-align:center;font-weight:700;color:var(--blue);letter-spacing:1px}
+  ul,ol{margin:0 0 12px;padding-left:22px}
+  li{margin:6px 0}
+  .note{border-left:3px solid var(--orange);background:var(--orange2);border-radius:8px;
+        padding:10px 14px;margin:14px 0;font-size:14.5px;color:#7c4a03}
+  .ok{border-left:3px solid var(--green);background:var(--green2);border-radius:8px;
+      padding:10px 14px;margin:14px 0;font-size:14.5px;color:#17572b}
+  figure{margin:18px 0;text-align:center}
+  figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+  .two{display:flex;gap:14px;flex-wrap:wrap}
+  .two>div{flex:1;min-width:200px}
+  .big{font-size:15.5px}
+  .quiz .q{background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+  .quiz .q b{color:var(--blue)}
+  .quiz details{margin-top:8px}
+  .quiz summary{cursor:pointer;color:var(--orange);font-size:14px;outline:none}
+  .quiz .a{margin-top:8px;color:var(--green);font-weight:700}
+  footer{text-align:center;color:#94a3b1;font-size:13px;margin-top:26px}
+  @media(max-width:520px){
+    .wrap{padding:18px 12px 60px}
+    header h1{font-size:22px}
+    section{padding:18px 16px 14px}
+    .formula{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>质量、重力，和 9.8 是怎么来的</h1>
+  <p>一个知识点，从“是什么”一直讲到“为什么是 9.8”</p>
+</header>
+
+<nav class="toc">
+  <b>这页讲五件事</b>
+  <a href="#s1">1 质量是什么</a>
+  <a href="#s2">2 重力是什么</a>
+  <a href="#s3">3 万有引力</a>
+  <a href="#s4">4 G＝mg 怎么来的</a>
+  <a href="#s5">5 9.8 怎么得到的</a>
+  <a href="#s6">6 月球为什么是六分之一</a>
+  <a href="#s7">7 三个最容易错的</a>
+  <a href="#s8">8 四道小测</a>
+</nav>
+
+<section id="s1">
+  <h2>一、质量是什么</h2>
+  <p class="lead">质量说的是：这个物体里到底有多少“东西”。单位是千克（kg）。</p>
+  <p>换个地方放，东西没多也没少，质量就不变。把一袋 5kg 的米从厨房提到阳台，还是 5kg；从北京寄到广州，还是 5kg。就算送上月球，它还是 5kg。</p>
+  <p>所以质量是<span class="hl">物体自己的属性</span>，跟你把它放在哪儿、谁拉着它，都没关系。</p>
+  <div class="ok">一句话记：质量回答的是“有多少”，答案不会因为换地方而改变。</div>
+</section>
+
+<section id="s2">
+  <h2>二、重力是什么</h2>
+  <p class="lead">重力说的是：这个物体正被某个天体拉着，拉得多重。单位是牛（N）。</p>
+  <p>方向竖直向下，作用点叫重心。注意“竖直向下”的“下”，指的是当地重力方向，严格说并不都指向地心，除赤道和两极外都有点偏。</p>
+  <p>重力<span class="hl">不是物体自带的</span>，是物体和天体之间的关系。地球拉着它，它同时也在拉地球，两边一样大，只是地球太重，动不了。</p>
+  <div class="note">关键对比：质量是“物体有多少东西”，重力是“被拉得多狠”。东西没变，拉它的天体变了，重力就变。</div>
+</section>
+
+<section id="s3">
+  <h2>三、万有引力：重力的本质</h2>
+  <p>任何两个有质量的物体之间都有引力，这就是万有引力。牛顿把它写成一条式子：</p>
+  <div class="formula">F ＝ G · m₁m₂ / r²</div>
+  <p>F 是引力，单位牛；m₁、m₂ 是两个物体的质量，单位千克；r 是两者距离（严格是质心距离，贴着地面时约等于地球半径）；G 是万有引力常量，<b>6.67×10⁻¹¹ N·m²/kg²</b>。</p>
+  <p>怎么读这条式子：跟两个质量的乘积成正比，任一翻倍引力就翻倍；跟距离的平方成反比，距离翻倍引力只剩四分之一。</p>
+  <p>常量小得离谱：两个 1kg 的物体相距 1 米，引力只有 6.67×10⁻¹¹ 牛，测都测不出来。只有天体那种 10²⁴ 千克的质量，才拉得动东西。</p>
+</section>
+
+<section id="s4">
+  <h2>四、G＝mg 是怎么来的</h2>
+  <p>把地球质量和物体质量代进万有引力公式：</p>
+  <div class="formula">F ＝ G·M地球·m / R地球² </div>
+  <p>里面 M地球、R地球 都是定值，G 也是定值，三者合起来是一个常数，记作 g：</p>
+  <div class="formula">g ＝ G·M / R² ，于是 F ＝ mg</div>
+  <p>所以 G＝mg 不是另一条独立规律，它就是万有引力在“地球表面”这个特殊情况下的简写。</p>
+  <figure>
+    <svg width="100%" viewBox="0 0 620 240" xmlns="http://www.w3.org/2000/svg">
+      <line x1="70" y1="200" x2="580" y2="200" stroke="#94a3b8" stroke-width="1.5"/>
+      <line x1="70" y1="200" x2="70" y2="30" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="588" y="205" font-size="13" fill="#64748b">m/kg</text>
+      <text x="40" y="34" font-size="13" fill="#64748b">G/N</text>
+      <line x1="70" y1="200" x2="520" y2="52" stroke="#0d5c8c" stroke-width="3"/>
+      <circle cx="220" cy="151" r="5" fill="#d97706"/>
+      <circle cx="370" cy="102" r="5" fill="#d97706"/>
+      <circle cx="520" cy="52" r="5" fill="#d97706"/>
+      <text x="230" y="145" font-size="13" fill="#b45309">(0.1, 1)</text>
+      <text x="380" y="96" font-size="13" fill="#b45309">(0.2, 2)</text>
+      <text x="470" y="44" font-size="13" fill="#b45309">(0.3, 3)</text>
+      <text x="150" y="70" font-size="14" fill="#0d5c8c">斜率 ＝ G/m ＝ g</text>
+    </svg>
+    <figcaption>测几组质量与重力，描点连线，过原点的直线，斜率就是 g</figcaption>
+  </figure>
+  <p>这也解释了为什么图像必须过原点：质量为零，重力自然为零。</p>
+</section>
+
+<section id="s5">
+  <h2>五、9.8 是怎么得到的</h2>
+
+  <h3>方法一：作图求斜率（中学做法）</h3>
+  <p>弹簧测力计挂 0.1、0.2、0.3kg 的钩码，测出大约 1、2、3N，算 G/m 都在 10 附近。用更精密的器材，这个比值落在 9.8 附近。</p>
+
+  <h3>方法二：单摆（更准）</h3>
+  <p>摆长 L 的单摆，周期 T＝2π√(L/g)，反过来写：</p>
+  <div class="formula">g ＝ 4π²L / T²</div>
+  <p>摆长量到毫米，时间测几十个周期取平均，g 能测到小数点后两三位。伽利略最早用单摆摸到这件事，惠更斯后来把单摆做成了钟。</p>
+
+  <h3>方法三：用公式算（从天上算到地上）</h3>
+  <p>g＝GM/R²，代入：G＝6.674×10⁻¹¹，M＝5.972×10²⁴kg，R＝6.371×10⁶m。</p>
+  <p>分子 GM≈3.986×10¹⁴，分母 R²≈4.059×10¹³，相除得<b>约 9.82</b>。跟实验值对上了。</p>
+
+  <h3>那个 6.674×10⁻¹¹ 又是哪来的</h3>
+  <p>1798 年卡文迪什用扭秤，测两个铅球之间那点微弱引力，把常量定到百分之一量级。有了 G，再有了地球的 M 和 R，g 就能算出来。</p>
+
+  <h3>为什么不是一个死数</h3>
+  <ul>
+    <li>地球不是正球，赤道半径比极半径大约 21km，赤道 R 大，g 就小。</li>
+    <li>地球在自转，赤道要分一部分引力去做向心力，再小一点。</li>
+    <li>结果是：赤道约 9.78，两极约 9.83，标准取 9.80665。</li>
+    <li>海拔越高 g 越小，每升高 1km 大约少 0.003。</li>
+  </ul>
+  <div class="note">题目里取 10，是为了好算，比 9.8 大约高 2%。卷子会写“g 取 10N/kg”，没写就用 9.8。</div>
+</section>
+
+<section id="s6">
+  <h2>六、月球为什么是六分之一</h2>
+  <p>还是那条式子 g＝GM/R²，换成月球的数据：M月＝7.35×10²²kg，R月＝1.74×10⁶m。</p>
+  <p>算出来 g月≈1.62N/kg，约等于地球的六分之一。</p>
+  <p>所以同一个 60kg 的人：地球上是 600N，月球上只有约 100N。<b>变的只是重力，质量一直是 60kg。</b></p>
+  <figure>
+    <svg width="100%" viewBox="0 0 620 260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="150" cy="150" r="86" fill="#cfe3f2"/>
+      <text x="112" y="156" font-size="15" fill="#0d5c8c">地球</text>
+      <rect x="132" y="42" width="36" height="30" fill="#d97706" rx="4"/>
+      <line x1="150" y1="74" x2="150" y2="150" stroke="#b45309" stroke-width="3"/>
+      <polygon points="150,160 145,146 155,146" fill="#b45309"/>
+      <text x="160" y="120" font-size="13" fill="#b45309">600N</text>
+
+      <circle cx="450" cy="170" r="52" fill="#dbe4ea"/>
+      <text x="428" y="175" font-size="14" fill="#64748b">月球</text>
+      <rect x="432" y="70" width="36" height="30" fill="#d97706" rx="4"/>
+      <line x1="450" y1="102" x2="450" y2="170" stroke="#94a3b8" stroke-width="3"/>
+      <polygon points="450,180 445,166 455,166" fill="#94a3b8"/>
+      <text x="460" y="140" font-size="13" fill="#64748b">100N</text>
+    </svg>
+    <figcaption>同一个箱子，月球拉得轻，只有地球的约六分之一</figcaption>
+  </figure>
+</section>
+
+<section id="s7">
+  <h2>七、三个最容易错的地方</h2>
+  <ol>
+    <li><b>把重力的单位写成 kg。</b>重力单位是牛，20N 不能写成 20kg。千克是质量单位。</li>
+    <li><b>以为质量到了月球会变小。</b>质量不变，变的是 g 和 G。60kg 在月球还是 60kg。</li>
+    <li><b>以为失重就是没有重力。</b>自由下落时重力照样在，只是没有东西托着，秤称不出来。</li>
+  </ol>
+  <div class="ok">还有一个隐藏的坑：万有引力常量写作 G，重力也写作 G，同一个字母两个意思。写式子的时候要分清。</div>
+</section>
+
+<section id="s8" class="quiz">
+  <h2>八、四道小测</h2>
+
+  <div class="q">
+    <b>1.</b> 质量 2kg 的物体，重力是多少？（g 取 10N/kg）
+    <details><summary>看答案</summary><div class="a">G＝mg＝2×10＝20N。</div></details>
+  </div>
+
+  <div class="q">
+    <b>2.</b> 60kg 的人到月球，质量和重力各是多少？（g月取 1.62N/kg）
+    <details><summary>看答案</summary><div class="a">质量还是 60kg；重力 60×1.62≈97N，约 100N。</div></details>
+  </div>
+
+  <div class="q">
+    <b>3.</b> 同一物体在地球上重 600N，到月球上大约多重？
+    <details><summary>看答案</summary><div class="a">约 100N。月球 g 是地球的六分之一。</div></details>
+  </div>
+
+  <div class="q">
+    <b>4.</b> 把重力写成“20kg”，对不对？为什么？
+    <details><summary>看答案</summary><div class="a">不对。kg 是质量单位，重力的单位是牛，应写 20N。</div></details>
+  </div>
+</section>
+
+<footer>题源：菁优网 · 错题本 V1.1</footer>
+</div>
+</body>
+</html>
