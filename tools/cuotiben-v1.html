@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -600,7 +600,7 @@ SEED.wrongs.push(
    fix:'见到“两个式子结构相同、右边常数一样”的题，先相减，把多余的字母消掉，剩下的就是 (m±n) 这类整体。',
    similar:[{q:'已知 x²=2y+3，y²=2x+3，且 x≠y，求 x+y。', a:'两式相减：(x−y)(x+y)=2(y−x)，约去 x−y 得 x+y=−2。'}],
    status:'new', createdAt:'2026-12-08'},
-  {id:'w-mat-10', ref:'https://www.jyeoo.com/search?p=1&c=0&qb=%E5%AE%8C%E5%85%A8%E5%B9%B3%E6%96%B9%E5%85%AC%E5%BC%8F%20%E6%B1%82%E6%9C%80%E5%A4%A7%E5%80%BC&s=20&t=&dg=0&fg=0&yr=0&isocr=0&so=0&rty=0', examId:'e-mat1', subject:'数学', no:'10', type:'选择题', method:'',
+  {id:'w-mat-10', ref:'https://www.jyeoo.com/shiti/9fd610b9-15c6-1542-a954-a4ffb15d25c6', examId:'e-mat1', subject:'数学', no:'10', type:'选择题', method:'',
    knowledge:'消元 / 配方求最值', title:'x+y+z=4 时 xy+2yz+xz 的最大值',
    question:'设实数 x、y、z 满足 x+y+z=4，则代数式 xy+2yz+xz 的最大值是（　　）A.6　B.8　C.10　D.12',
    myAnswer:'（她的选项待补，本题扣 3 分）',
@@ -614,7 +614,7 @@ SEED.wrongs.push(
 
 
 SEED.wrongs.push(
-  {id:'w-mat-16', ref:'https://www.jyeoo.com/search?p=1&c=0&qb=%E8%A7%92%E5%B9%B3%E5%88%86%E7%BA%BF%20%E6%9C%80%E5%80%BC%20%E5%9E%82%E7%BA%BF%E6%AE%B5&s=20&t=&dg=0&fg=0&yr=0&isocr=0&so=0&rty=0', examId:'e-mat1', subject:'数学', no:'16', type:'填空题', method:'',
+  {id:'w-mat-16', ref:'https://www.jyeoo.com/shiti/56681099-15f4-15dc-8c5b-225163d0be21', examId:'e-mat1', subject:'数学', no:'16', type:'填空题', method:'',
    knowledge:'坐标与旋转 / 最值', title:'角平分线上找点，使 BQ 最小',
    question:'如图，在平面直角坐标系中，点 A（4，0），点 B（0，4），P 为第一、三象限角平分线上一点，连接 AP，过 A 作 AQ⊥AP，且 AQ=AP（AQ 由 AP 逆时针旋转 90° 所得），连接 PQ、BQ，当 BQ 最小时，P 点坐标为___。',
    myAnswer:'（3，3）',
@@ -694,6 +694,7 @@ function normalize(d){
       answer: w.answer || '', reason: w.reason || '', analysis: w.analysis || '', fix: w.fix || '', tip: w.tip || '',
       material: w.material || '', points: w.points || '', parts: w.parts || [], figures: w.figures || [], source: w.source || '', shots: w.shots || null,
       image: w.image || '', similar: sim, method: w.method || '', status: w.status || 'new',
+      kw: w.kw || '', ref: w.ref || '',
       reviewCount: Number(w.reviewCount) || 0, createdAt: w.createdAt || today()
     });
   });
@@ -1096,8 +1097,8 @@ function renderWrongs(){
         (w.similar && w.similar.length ? '<div class="block"><h4>同类题</h4>' + sim + (w.tip ? '<div class="hint" style="margin-top:8px">' + esc(w.tip) + '</div>' : '') + '</div>' : '') +
         (w.image ? '<div class="photo"><a href="' + w.image + '" target="_blank" rel="noopener"><img src="' + w.image + '" alt="原题照片"></a><div class="hint">点图片可看大图</div></div>' : '') +
       '</details>' +
-      '<div class="w-foot"><a class="btn tiny" href="https://www.jyeoo.com/" target="_blank" rel="noopener" data-act="jyeoo">去菁优网搜同类题</a>' +
-        (w.ref ? '<a class="btn tiny" href="' + esc(w.ref) + '" target="_blank" rel="noopener">' + (w.ref.indexOf('/search?') >= 0 ? '菁优网搜同类题' : '菁优网同类题') + '</a>' : '') +
+      '<div class="w-foot">' +
+        (w.ref ? '<a class="btn tiny" href="' + esc(w.ref) + '" target="_blank" rel="noopener">' + '菁优网看这道题' + '</a>' : '') +
         '<button class="btn tiny" data-act="edit-wrong">编辑</button>' +
         '<button class="btn tiny" data-act="review">又复习了一遍</button>' +
         '<button class="btn tiny danger" data-act="del-wrong">删除</button>' +
