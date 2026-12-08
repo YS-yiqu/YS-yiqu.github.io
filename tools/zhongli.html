@@ -230,6 +230,45 @@
   <p>正文里直接用了这条式子，这里补上从受力到周期的完整推导。结论先给：</p>
   <div class="formula">T ＝ 2π√(L/g)　　g ＝ 4π²L / T²</div>
 
+  <figure>
+    <svg width="100%" viewBox="0 0 660 460" xmlns="http://www.w3.org/2000/svg">
+      <!-- 天花板与悬点 -->
+      <line x1="150" y1="50" x2="330" y2="50" stroke="#94a3b8" stroke-width="3"/>
+      <circle cx="240" cy="50" r="4" fill="#64748b"/>
+      <!-- 竖直虚线：平衡位置 -->
+      <line x1="240" y1="50" x2="240" y2="335" stroke="#c3ced9" stroke-width="1.6" stroke-dasharray="6 5"/>
+      <circle cx="240" cy="300" r="4.5" fill="#94a3b8"/>
+      <text x="196" y="322" font-size="13" fill="#64748b">平衡位置</text>
+      <!-- 摆线与摆球 -->
+      <line x1="240" y1="50" x2="372" y2="262" stroke="#475569" stroke-width="2.2"/>
+      <circle cx="372" cy="262" r="11" fill="#0d5c8c"/>
+      <text x="326" y="150" font-size="15" fill="#33465a">L</text>
+      <!-- 角 θ -->
+      <path d="M240,110 A60,60 0 0 1 292,99" fill="none" stroke="#0d5c8c" stroke-width="1.6"/>
+      <text x="252" y="95" font-size="15" fill="#0d5c8c">θ</text>
+      <!-- 圆弧 s -->
+      <path d="M240,300 A250,250 0 0 1 372,262" fill="none" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <text x="296" y="252" font-size="13" fill="#64748b">弧长 s</text>
+
+      <!-- 重力 mg -->
+      <line x1="372" y1="262" x2="372" y2="404" stroke="#b45309" stroke-width="2.6"/>
+      <polygon points="372,414 365,399 379,399" fill="#b45309"/>
+      <text x="382" y="404" font-size="15" fill="#b45309">mg</text>
+
+      <!-- 切向分量 mg·sinθ -->
+      <line x1="372" y1="262" x2="294" y2="311" stroke="#d97706" stroke-width="2.4"/>
+      <polygon points="286,316 300,308 298,321" fill="#d97706"/>
+      <text x="96" y="336" font-size="14" fill="#b45309">mg·sinθ（回复力）</text>
+      <line x1="196" y1="330" x2="284" y2="313" stroke="#d97706" stroke-width="1" stroke-dasharray="3 3"/>
+
+      <!-- 径向分量 mg·cosθ -->
+      <line x1="372" y1="262" x2="425" y2="347" stroke="#94a3b8" stroke-width="2.2"/>
+      <polygon points="431,356 421,342 434,345" fill="#94a3b8"/>
+      <text x="436" y="342" font-size="14" fill="#64748b">mg·cosθ</text>
+    </svg>
+    <figcaption>重力拆两半：沿绳的 mg·cosθ 被绳拉力抵掉，沿弧切线的 mg·sinθ 才是把摆球拉回平衡位置的那个力</figcaption>
+  </figure>
+
   <h3>第一步：摆球受哪两个力</h3>
   <p>摆球受重力 mg 和绳子的拉力。绳子拉力沿绳方向，跟摆球运动方向垂直，不做功，也不提供回复力。真正把摆球拉回平衡位置的，是重力沿圆弧切线方向的分量。</p>
   <p>设摆角为 θ，这个切向分量是：</p>
