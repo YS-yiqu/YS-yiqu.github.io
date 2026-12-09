@@ -17,6 +17,8 @@ draft: false
 
 <p>文件约 670 KB、8 页，浏览器里能直接翻，<a href="kf-cf-vacuum-flanges.pdf">也可以下载下来看</a>。</p>
 
+<p>LaTeX 源文件：<a href="kf-cf-vacuum-flanges-src.zip">kf-cf-vacuum-flanges-src.zip</a>（XeLaTeX，包里是 <code>kfcf.tex</code> 与 <code>img/</code> 三张图，解压后 <code>xelatex kfcf.tex</code> 跑两遍；字体用 Windows 自带的宋体黑体，另需 TeX Live 的 ctex）</p>
+
 <object data="kf-cf-vacuum-flanges.pdf" type="application/pdf" width="100%" height="920" style="border:1px solid #d7dde7;border-radius:8px;">
   <p>浏览器没能直接显示，<a href="kf-cf-vacuum-flanges.pdf">点这里下载 PDF</a>。</p>
 </object>
