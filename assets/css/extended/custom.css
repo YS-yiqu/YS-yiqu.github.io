@@ -312,15 +312,29 @@
     padding: 0 4px !important;
 }
 
-/* ====== 文章页 TOC 侧边栏 ====== */
+/* ====== 文章页 TOC 侧栏：按剩余空间自适应（1100 起保留侧栏，正文让宽） ====== */
 @media (min-width: 1100px) {
+    /* 页头与页脚跟着同一条块边界走，避免页头居中、正文偏右 */
+    body:has(.post-single .toc) .header-nav,
+    body:has(.post-single .toc) .footer {
+        max-width: calc(264px + min(960px, calc(100vw - 304px))) !important;
+        margin-left: calc((100vw - (264px + min(960px, calc(100vw - 304px)))) / 2) !important;
+        margin-right: auto !important;
+    }
+
+    /* 文章正文按“扣掉侧栏后的剩余宽度”定宽；宽度不足时先压正文，不压侧栏 */
+    body:has(.post-single .toc) .main {
+        max-width: min(960px, calc(100vw - 304px)) !important;
+        margin-left: calc((100vw - (264px + min(960px, calc(100vw - 304px)))) / 2 + 264px) !important;
+        margin-right: auto !important;
+    }
+
     .post-single .toc {
         position: fixed !important;
-        left: max(20px, calc((100vw - 850px) / 2 - 280px)) !important;
+        left: calc((100vw - (264px + min(960px, calc(100vw - 304px)))) / 2) !important;
         top: 80px !important;
-        width: 250px !important;
+        width: 240px !important;
         max-height: calc(100vh - 120px) !important;
-        padding-right: 20px !important;
         overflow-y: auto !important;
         font-size: 13px !important;
         background: none !important;
@@ -344,15 +358,13 @@
     .post-single .toc nav li.active > a,
     .post-single .toc nav a:hover { color: #2d8cf0 !important; }
     .post-single .toc nav ul ul { padding-left: 12px; }
-}
 
-/* 标签：TOC 下方 */
-@media (min-width: 1100px) {
-    .post-single .post-tags {
+    /* 标签：只有带目录的文章才有左侧栏位，没目录的留在正文末尾 */
+    body:has(.post-single .toc) .post-single .post-tags {
         position: fixed !important;
-        left: max(20px, calc((100vw - 850px) / 2 - 280px)) !important;
+        left: calc((100vw - (264px + min(960px, calc(100vw - 304px)))) / 2) !important;
         bottom: 40px !important;
-        width: 260px !important;
+        width: 240px !important;
         border-top: 1px solid #eee !important;
         padding-top: 12px !important;
         display: flex !important;
@@ -360,18 +372,20 @@
         gap: 6px !important;
         margin: 0 !important;
     }
-    .post-single .post-tags a {
-        font-size: 12px !important;
-        color: #888 !important;
-        background: #f5f5f5 !important;
-        padding: 2px 8px !important;
-        border-radius: 3px !important;
-        text-decoration: none !important;
-    }
-    .post-single .post-tags a:hover { background: #e8e8e8 !important; }
 }
 
-/* 移动端 TOC 回到原位 */
+/* 标签样式（有无侧栏都用） */
+.post-single .post-tags a {
+    font-size: 12px !important;
+    color: #888 !important;
+    background: #f5f5f5 !important;
+    padding: 2px 8px !important;
+    border-radius: 3px !important;
+    text-decoration: none !important;
+}
+.post-single .post-tags a:hover { background: #e8e8e8 !important; }
+
+/* 窄屏（<1100）TOC 回正文顶部 */
 @media (max-width: 1099px) {
     .post-single .toc {
         position: relative !important;
