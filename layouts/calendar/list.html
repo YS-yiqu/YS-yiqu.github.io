@@ -41,7 +41,11 @@
   .cal-week { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--theme); }
   .cal-scroll { overflow-x: auto; }
   .cal-inner { min-width: 640px; }
-  .cal-head-row { display: grid; grid-template-columns: var(--gut) repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+  /* 手机上只排三天，让每天有自己的宽度，别再横向拖 */
+  @media (max-width: 760px) {
+    .cal-inner { min-width: 0; }
+  }
+  .cal-head-row { display: grid; grid-template-columns: var(--gut) repeat(var(--cal-days, 7), 1fr); border-bottom: 1px solid var(--border); }
   .cal-dh {
     background: none; border: 0; border-left: 1px solid var(--border); padding: 7px 2px 6px;
     font: inherit; color: var(--secondary); cursor: pointer; text-align: center;
@@ -55,7 +59,7 @@
   .cal-dcnt { display: block; height: 13px; font-size: 10px; color: #2d8cf0; line-height: 13px; }
 
   /* 全天行（只有存在全天事项时才出现） */
-  .cal-adrow { display: grid; grid-template-columns: var(--gut) repeat(7, 1fr); border-bottom: 1px solid var(--border); }
+  .cal-adrow { display: grid; grid-template-columns: var(--gut) repeat(var(--cal-days, 7), 1fr); border-bottom: 1px solid var(--border); }
   .cal-adgut { font-size: 10px; color: var(--secondary); text-align: right; padding: 4px 6px 0 0; }
   .cal-adcell { border-left: 1px solid var(--border); padding: 3px 3px; min-height: 22px; }
   .cal-ad {
@@ -69,7 +73,7 @@
   .cal-gutter { position: relative; }
   .cal-hl { position: absolute; right: 7px; font-size: 10.5px; color: var(--secondary); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
   .cal-hl-first { transform: none; }
-  .cal-cols { display: grid; grid-template-columns: repeat(7, 1fr); position: relative; }
+  .cal-cols { display: grid; grid-template-columns: repeat(var(--cal-days, 7), 1fr); position: relative; }
   .cal-col {
     position: relative; border-left: 1px solid var(--border);
     background-image: repeating-linear-gradient(180deg, var(--border) 0 1px, transparent 1px var(--hourh));
@@ -170,7 +174,7 @@
     .cal-wrap { --hourh: 44px; }
     .cal-range { font-size: 13px; }
     .cal-btn { padding: 4px 8px; }
-    .cal-swipe { display: block; }
+    .cal-swipe { display: none; }
     .cal-md { min-height: 62px; }
     .cal-md .cal-me span { display: none; }
     .cal-md .cal-me { justify-content: flex-start; gap: 2px; flex-wrap: wrap; }
@@ -350,12 +354,18 @@
     }
 
     var TODAY = clone(new Date());
-    var state = { view: 'week', week: sow(TODAY), month: new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), day: clone(TODAY) };
+    /* 窄屏只排三天（昨天／今天／明天），每天才有宽度；宽屏仍是整周 */
+    var NARROW = window.innerWidth < 760;
+    var NDAYS = NARROW ? 3 : 7;
+    function anchorOf(d) {
+      return NARROW ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1) : sow(d);
+    }
+    var state = { view: 'week', week: anchorOf(TODAY), month: new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), day: clone(TODAY) };
 
     /* ---------- 一周 ---------- */
     function weekDays() {
       var out = [];
-      for (var i = 0; i < 7; i++) out.push(new Date(state.week.getFullYear(), state.week.getMonth(), state.week.getDate() + i));
+      for (var i = 0; i < NDAYS; i++) out.push(new Date(state.week.getFullYear(), state.week.getMonth(), state.week.getDate() + i));
       return out;
     }
 
@@ -367,15 +377,25 @@
       return Math.max(0, Math.floor(min / 60));
     }
 
+    /* 同一天里真正重叠的几格才对半分；不重叠的整宽，别被邻居拖窄 */
     function lanes(list) {
-      var tails = [];
+      var tails = [], cluster = [], end = -1;
+      function flush() {
+        var n = Math.max(1, tails.length);
+        cluster.forEach(function (e) { e.n = n; });
+        tails = []; cluster = []; end = -1;
+      }
       list.forEach(function (e) {
+        if (cluster.length && e.s >= end) flush();
         var l = 0;
         while (l < tails.length && tails[l] > e.s) l++;
         tails[l] = e.e;
         e.lane = l;
+        cluster.push(e);
+        if (e.e > end) end = e.e;
       });
-      return Math.max(1, tails.length);
+      flush();
+      return list;
     }
 
     function blockHtml(e, startH, n) {
@@ -397,6 +417,7 @@
     }
 
     function renderWeek() {
+      root.style.setProperty('--cal-days', NDAYS);
       var days = weekDays();
       var startH = startHourOf(days);
       var rows = 24 - startH;
@@ -436,8 +457,8 @@
       days.forEach(function (d) {
         var key = ymd(d);
         var list = evOfDay(key).filter(function (e) { return !e.allday; });
-        var n = lanes(list);
-        var inner = list.map(function (e) { return blockHtml(e, startH, n); }).join('');
+        lanes(list);
+        var inner = list.map(function (e) { return blockHtml(e, startH, e.n); }).join('');
         var isToday = key === todayKey;
         if (isToday) {
           var now = new Date();
@@ -530,9 +551,10 @@
         }).join('') : '<span class="cal-none">没有整段的空闲</span>';
         rowsHtml += '<div class="cal-idle-row"><span class="cal-idle-d">' + WEEK_CN[(d.getDay() + 6) % 7] + ' ' + (d.getMonth() + 1) + '/' + d.getDate() + '</span><span>' + chips + '</span></div>';
       });
-      var total = (B - A) / 60 * 7;
-      var isThisWeek = ymd(state.week) === ymd(sow(TODAY));
-      box.innerHTML = '<h2 class="cal-h2">' + (isThisWeek ? '本周空闲时段' : '这一周的空闲时段') + '<span>' + hm(A) + '–' + hm(B) + ' · 已排 ' + hlen(busySum / 60) + '，空闲 ' + hlen(total - busySum / 60) + '</span></h2>' + rowsHtml;
+      var total = (B - A) / 60 * NDAYS;
+      var isThisWeek = ymd(state.week) === ymd(anchorOf(TODAY));
+      var title = NARROW ? (isThisWeek ? '这三天的空闲时段' : '这三天（可翻页）的空闲时段') : (isThisWeek ? '本周空闲时段' : '这一周的空闲时段');
+      box.innerHTML = '<h2 class="cal-h2">' + title + '<span>' + hm(A) + '–' + hm(B) + ' · 已排 ' + hlen(busySum / 60) + '，空闲 ' + hlen(total - busySum / 60) + '</span></h2>' + rowsHtml;
       show(box, true);
     }
 
@@ -592,7 +614,7 @@
         el.textContent = state.month.getFullYear() + '年' + (state.month.getMonth() + 1) + '月';
         return;
       }
-      var a = state.week, b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6);
+      var a = state.week, b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + NDAYS - 1);
       var head = a.getFullYear() + '年' + (a.getMonth() + 1) + '月' + a.getDate() + '日';
       var tail = (a.getFullYear() !== b.getFullYear() ? b.getFullYear() + '年' : '') + (b.getMonth() + 1) + '月' + b.getDate() + '日';
       el.textContent = head + ' – ' + tail;
@@ -651,16 +673,16 @@
 
     document.getElementById('calPrev').addEventListener('click', function () {
       if (state.view === 'month') state.month = new Date(state.month.getFullYear(), state.month.getMonth() - 1, 1);
-      else state.week = new Date(state.week.getFullYear(), state.week.getMonth(), state.week.getDate() - 7);
+      else state.week = new Date(state.week.getFullYear(), state.week.getMonth(), state.week.getDate() - NDAYS);
       render();
     });
     document.getElementById('calNext').addEventListener('click', function () {
       if (state.view === 'month') state.month = new Date(state.month.getFullYear(), state.month.getMonth() + 1, 1);
-      else state.week = new Date(state.week.getFullYear(), state.week.getMonth(), state.week.getDate() + 7);
+      else state.week = new Date(state.week.getFullYear(), state.week.getMonth(), state.week.getDate() + NDAYS);
       render();
     });
     document.getElementById('calToday').addEventListener('click', function () {
-      state.week = sow(TODAY);
+      state.week = anchorOf(TODAY);
       state.month = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
       state.day = clone(TODAY);
       render();
