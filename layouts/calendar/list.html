@@ -9,6 +9,24 @@
 
 <style>
   .cal-wrap { --hourh: 40px; --gut: 56px; margin-bottom: 34px; }
+
+  /* 右边待办栏：还没定时间的事放这儿，任务＋预计用时 */
+  .cal-body { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 18px; align-items: start; }
+  .cal-left { min-width: 0; }
+  .cal-side { position: sticky; top: 24px; border: 1px solid var(--border); border-radius: 10px; background: var(--theme); padding: 12px 14px 6px; }
+  .cal-side-h { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--primary); display: flex; align-items: baseline; gap: 6px; }
+  .cal-side-h span { font-size: 10.5px; font-weight: 400; color: var(--secondary); }
+  .cal-todo { list-style: none; margin: 0; padding: 0; }
+  .cal-todo li { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-top: 1px dashed var(--border); font-size: 12.5px; line-height: 1.5; }
+  .cal-todo li:first-child { border-top: 0; }
+  .cal-todo .tt { flex: 1; min-width: 0; color: var(--primary); }
+  .cal-todo .nn { display: block; font-size: 11px; color: var(--secondary); margin-top: 2px; }
+  .cal-todo .ee { flex: none; font-size: 11px; color: #2d8cf0; background: rgba(45, 140, 240, .1); border-radius: 999px; padding: 1px 7px; }
+  .cal-todo-empty { color: var(--secondary); font-size: 12px; padding: 6px 0 8px; }
+  @media (max-width: 960px) {
+    .cal-body { grid-template-columns: 1fr; }
+    .cal-side { position: static; margin-top: 14px; }
+  }
   /* 显隐一律用这个类：站内某些样式会给 section 加 display，单靠 hidden 属性压不住 */
   .cal-off { display: none !important; }
   /* 日历页比正文宽一点（只在本页生效）。custom.css 里 .main/.nav/.footer 被 960px !important 压着，
@@ -110,6 +128,11 @@
   .cal-ev-narrow { padding: 2px 4px 2px 5px; border-left-width: 2px; }
   .cal-ev-narrow .cal-ev-time { font-size: 9px; }
   .cal-ev-narrow .cal-ev-title { font-size: 10px; }
+  /* 手机上并排的块只有 50px 宽，时间那一行折成三截更难看，索性只留标题（悬停有完整时间） */
+  @media (max-width: 520px) {
+    .cal-ev-narrow .cal-ev-time { display: none; }
+    .cal-ev-narrow .cal-ev-title { font-size: 10.5px; }
+  }
   /* 挂了链接的块：整块可点，标题下带虚线下划线 */
   a.cal-ev { color: inherit; text-decoration: none; }
   a.cal-ev:hover { filter: saturate(1.15); }
@@ -237,6 +260,8 @@
     </div>
   </div>
 
+  <div class="cal-body">
+  <div class="cal-left">
   <div class="cal-bar">
     <div class="cal-nav">
       <button type="button" class="cal-btn cal-arrow" id="calPrev" aria-label="上一页">‹</button>
@@ -269,6 +294,13 @@
   <section class="cal-day cal-off" id="calDay"></section>
 
   <p class="cal-hint">日程数据以密文随页面发布，只有带密钥的浏览器能解开；空闲统计的起止时间在 <b>content/calendar/_index.md</b> 的 dayStart／dayEnd。要加、要改，把内容发我即可，不用你自己动手。</p>
+  </div>
+
+  <aside class="cal-side" id="calSide">
+    <h2 class="cal-side-h">待办<span>还没定时间的</span></h2>
+    <ul class="cal-todo" id="calTodo"></ul>
+  </aside>
+  </div>
 </div>
 
 <script>
@@ -712,7 +744,21 @@
       });
     }
 
+    /* ---------- 右边待办 ---------- */
+    function renderTodo() {
+      var box = document.getElementById('calTodo');
+      if (!box) return;
+      var list = window.__calTodo || [];
+      if (!list.length) { box.innerHTML = '<li class="cal-todo-empty">暂时没有</li>'; return; }
+      box.innerHTML = list.map(function (x) {
+        return '<li><span class="tt">' + esc(x.t || '') +
+          (x.n ? '<span class="nn">' + esc(x.n) + '</span>' : '') + '</span>' +
+          (x.e ? '<span class="ee">' + esc(x.e) + '</span>' : '') + '</li>';
+      }).join('');
+    }
+
     render();
+    renderTodo();
   }
 
   /* ---------- 解锁 ----------
@@ -753,7 +799,9 @@
         { name: 'AES-GCM', iv: b64d(blob.n), additionalData: new TextEncoder().encode('cal-v1') },
         k, b64d(blob.c)
       );
-      var ev = JSON.parse(new TextDecoder().decode(pt));
+      var data = JSON.parse(new TextDecoder().decode(pt));
+      var ev = Array.isArray(data) ? data : (data.ev || []);
+      window.__calTodo = Array.isArray(data) ? [] : (data.todo || []);
       root.setAttribute('data-events', JSON.stringify(ev));
       lock.classList.add('cal-off');
       root.classList.remove('cal-locked');
