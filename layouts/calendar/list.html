@@ -355,10 +355,10 @@
 
     var TODAY = clone(new Date());
     /* 窄屏只排三天（昨天／今天／明天），每天才有宽度；宽屏仍是整周 */
-    var NARROW = window.innerWidth < 760;
-    var NDAYS = NARROW ? 3 : 7;
+    /* 只排三天（昨天／今天／明天），电脑和手机一致 */
+    var NDAYS = 3;
     function anchorOf(d) {
-      return NARROW ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1) : sow(d);
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
     }
     var state = { view: 'week', week: anchorOf(TODAY), month: new Date(TODAY.getFullYear(), TODAY.getMonth(), 1), day: clone(TODAY) };
 
@@ -553,7 +553,7 @@
       });
       var total = (B - A) / 60 * NDAYS;
       var isThisWeek = ymd(state.week) === ymd(anchorOf(TODAY));
-      var title = NARROW ? (isThisWeek ? '这三天的空闲时段' : '这三天（可翻页）的空闲时段') : (isThisWeek ? '本周空闲时段' : '这一周的空闲时段');
+      var title = isThisWeek ? '这三天的空闲时段' : '这三天（可翻页）的空闲时段';
       box.innerHTML = '<h2 class="cal-h2">' + title + '<span>' + hm(A) + '–' + hm(B) + ' · 已排 ' + hlen(busySum / 60) + '，空闲 ' + hlen(total - busySum / 60) + '</span></h2>' + rowsHtml;
       show(box, true);
     }
