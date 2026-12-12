@@ -116,6 +116,8 @@
   .cal-ev-title { font-size: 11.5px; font-weight: 600; color: var(--primary); line-height: 1.35; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .cal-ev-place { font-size: 10px; color: var(--secondary); line-height: 1.4; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cal-ev-s { padding: 1px 4px 1px 6px; }
+  /* 20 分钟以内的块：一条细色条，不排字，细节看悬停或下面的当天清单 */
+  .cal-ev-tiny { padding: 0; border-radius: 3px; border-left-width: 3px; }
   .cal-ev-s .cal-ev-title { font-size: 10.5px; -webkit-line-clamp: 1; }
   /* 一小时以内的事只有 38px 高，标题只给一行，别折行被切掉 */
   .cal-ev-1l .cal-ev-title { -webkit-line-clamp: 1; }
@@ -442,19 +444,23 @@
 
     function blockHtml(e, startH, n) {
       var top = (e.s - startH * 60) / 60 * HOURH;
-      var hgt = Math.max(18, (e.s >= e.e ? 60 : e.e - e.s) / 60 * HOURH - 2);
+      var rawH = (e.s >= e.e ? 60 : e.e - e.s) / 60 * HOURH - 2;
+      /* 太短的块（<20 分钟）只画一条细色条，不排字：硬撑到 18px 会压进下一段任务 */
+      var tiny = rawH < 10;
+      var hgt = tiny ? Math.max(4, rawH) : Math.max(18, rawH);
       var w = 100 / n;
-      var shortBlock = hgt < 36;
-      var oneLine = hgt < 50;
+      var shortBlock = !tiny && hgt < 36;
+      var oneLine = !tiny && hgt < 50;
       var tip = (e.done ? '✓ ' : '') + e.title + ' ' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + e.place : '') + (e.note ? '\n' + e.note : '') + (e.url ? '\n（有交付物，点开看）' : '');
       var tag = e.url ? 'a' : 'div';
-      return '<' + tag + ' class="cal-ev' + (shortBlock ? ' cal-ev-s' : '') + (n > 1 ? ' cal-ev-narrow' : '') + (e.url ? ' cal-ev-link' : '') + (oneLine ? ' cal-ev-1l' : '') + (e.done ? ' cal-ev-done' : '') + '"' +
+      return '<' + tag + ' class="cal-ev' + (tiny ? ' cal-ev-tiny' : '') + (shortBlock ? ' cal-ev-s' : '') + (n > 1 ? ' cal-ev-narrow' : '') + (e.url ? ' cal-ev-link' : '') + (oneLine ? ' cal-ev-1l' : '') + (e.done ? ' cal-ev-done' : '') + '"' +
         ' style="top:' + top.toFixed(1) + 'px;height:' + hgt.toFixed(1) + 'px;left:calc(' + (e.lane * w).toFixed(3) + '% + 1px);width:calc(' + w.toFixed(3) + '% - 3px);--c:' + e.c + '"' +
         ' data-key="' + e.key + '" data-s="' + e.s + '" title="' + esc(tip) + '"' +
         (e.url ? ' href="' + esc(e.url) + '"' : '') + '>' +
-        (shortBlock ? '' : '<div class="cal-ev-time">' + hm(e.s) + '–' + hm(e.e) + '</div>') +
-        '<div class="cal-ev-title">' + (e.done ? '✓ ' : '') + esc(e.title) + '</div>' +
-        (hgt > 58 && e.place ? '<div class="cal-ev-place">' + esc(e.place) + '</div>' : '') +
+        (tiny ? '' :
+          (shortBlock ? '' : '<div class="cal-ev-time">' + hm(e.s) + '–' + hm(e.e) + '</div>') +
+          '<div class="cal-ev-title">' + (e.done ? '✓ ' : '') + esc(e.title) + '</div>' +
+          (hgt > 58 && e.place ? '<div class="cal-ev-place">' + esc(e.place) + '</div>' : '')) +
         '</' + tag + '>';
     }
 
