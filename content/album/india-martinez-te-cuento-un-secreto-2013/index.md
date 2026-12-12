@@ -1,0 +1,36 @@
+---
+title: "Te Cuento Un Secreto"
+artist: "India Martínez"
+year: 2013
+date: "2013-01-01"
+release_date: "2013"
+tracks:
+  - title: "La Última Vez"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/879538fb3ce27c6e6d9c76943094255b7fb529da/india-martinez-te-cuento-un-secreto-2013/01.flac"
+  - title: "Ángel"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/a07c9796d61d85dfa8bbbe77c72f10a857f2d4d2/india-martinez-te-cuento-un-secreto-2013/02.flac"
+  - title: "Gris Feat. Prince Royce"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/4dc7df2167d149367cb7b40f6e6d23caf17b2784/india-martinez-te-cuento-un-secreto-2013/03.flac"
+  - title: "Aguasanta"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/8c7018c7cbff416468c43a6a49d417842e4a2f78/india-martinez-te-cuento-un-secreto-2013/04.flac"
+  - title: "Te Cuento Un Secreto"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/9048e3117e8017b4721705989c2c7649d5c1bef1/india-martinez-te-cuento-un-secreto-2013/05.flac"
+  - title: "Vidas"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/f3fdd5cfbb29ca2adf08e8e5980888998fad640d/india-martinez-te-cuento-un-secreto-2013/06.flac"
+  - title: "Todo No Es Casualidad"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/e8db1195a236da4cc107c1a4ed3bfcf1610ab51b/india-martinez-te-cuento-un-secreto-2013/07.flac"
+  - title: "Equilibrista"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/0d5db5e054444863ce47668d64be01d51c7db310/india-martinez-te-cuento-un-secreto-2013/08.flac"
+  - title: "1000 Km"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/cf3600cfc39ae20e6ba142b16c466fe4a11b5c5c/india-martinez-te-cuento-un-secreto-2013/09.flac"
+  - title: "Pasado Imperfecto"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/9a9fc65e020b71b24463ff0f4fed481889b83eff/india-martinez-te-cuento-un-secreto-2013/10.flac"
+  - title: "Si Te Quiero"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/1b0cd762dca2d88cbffa66bfa875c466ce5bd6b5/india-martinez-te-cuento-un-secreto-2013/11.flac"
+  - title: "Me Queda Tu Sombra"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/fcd2045f2f665c1f162a69f3325fe9ecf6284883/india-martinez-te-cuento-un-secreto-2013/12.flac"
+  - title: "Todo No Es Casualidad (Versión Radio)"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617914/5269ad0be03de23a47df0ee467bb915b2c4a7a03/india-martinez-te-cuento-un-secreto-2013/13.flac"
+---
+
+<p>India Martínez《Te Cuento Un Secreto》，2013 年，13 首。</p>

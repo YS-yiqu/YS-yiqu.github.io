@@ -1,0 +1,38 @@
+---
+title: "Remember you"
+artist: "Ayumi Hamasaki (浜崎あゆみ)"
+year: 2023
+date: "2023-01-01"
+release_date: "2023"
+tracks:
+  - title: "Nonfiction"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/148a8e1648d18a61dd13dc12580382d5e52ae123/ayumi-hamasaki-remember-you-2023/01.flac"
+  - title: "(NOT) Remember you"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/be9872f9e71fe3443f3495ae5b94af3516cb6a6a/ayumi-hamasaki-remember-you-2023/02.flac"
+  - title: "Dreamed a Dream"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/7d8c4e34a8178202956aa360dd0812b0dd25ed8f/ayumi-hamasaki-remember-you-2023/03.flac"
+  - title: "23rd Monster"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/584399ad86280effe569b0c1fcc68e235fb7fc7b/ayumi-hamasaki-remember-you-2023/04.flac"
+  - title: "Summer Again"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/cf719a3b2d9d0733af441db6a22922b356d8ee94/ayumi-hamasaki-remember-you-2023/05.flac"
+  - title: "ray of truth"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/90e170f2f1a7c35e3e8002636c23567ee63d4f61/ayumi-hamasaki-remember-you-2023/06.flac"
+  - title: "Remember you"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/d3a03045ab8e468ce419827b627eea06d0bb5caf/ayumi-hamasaki-remember-you-2023/07.flac"
+  - title: "オヒアの木"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/aef7ca86a6cd8ad035aa7bfe6821557d09a25f3d/ayumi-hamasaki-remember-you-2023/08.flac"
+  - title: "春よ、来い"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/d74b93fadcd6459eb7f7842f36eb98ab3de8edee/ayumi-hamasaki-remember-you-2023/09.flac"
+  - title: "taskinson"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/9529038e41c2d712432b760e6c8ae611b96bcede/ayumi-hamasaki-remember-you-2023/10.flac"
+  - title: "MASK"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/3e2405581d717c93838004b2a247f4b1ef2aaf8f/ayumi-hamasaki-remember-you-2023/11.flac"
+  - title: "VIBEES"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/1ee20c50453fcd6411eb0f01616cff75fd70fce0/ayumi-hamasaki-remember-you-2023/12.flac"
+  - title: "Nonfiction (Yohanne Simon remix)"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/2e8b7fef2173c924d9c4a95b10714661d5af065a/ayumi-hamasaki-remember-you-2023/13.flac"
+  - title: "Just the way you are"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617905/005732d22a9d8102027965ae6018c0022ee46395/ayumi-hamasaki-remember-you-2023/14.flac"
+---
+
+<p>Ayumi Hamasaki (浜崎あゆみ)《Remember you》，2023 年，14 首。</p>

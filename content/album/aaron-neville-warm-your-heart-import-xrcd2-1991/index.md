@@ -1,0 +1,38 @@
+---
+title: "Warm Your Heart"
+artist: "Aaron Neville"
+year: 1991
+date: "1991-01-01"
+release_date: "1991"
+tracks:
+  - title: "Louisiana 1927"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/6a450ae4aaa64ff327357c4d5678d0f8b202cb6b/aaron-neville-warm-your-heart-import-xrcd2-1991/01.flac"
+  - title: "Everybody Plays The Fool"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/5c4f9fc2de2a595e67948c9cbb001d9aab9cdc36/aaron-neville-warm-your-heart-import-xrcd2-1991/02.flac"
+  - title: "It Feels Like Rain"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/17ebb46c5add5893539145d3bdd4ff54c6693ce5/aaron-neville-warm-your-heart-import-xrcd2-1991/03.flac"
+  - title: "Somewhere, Somebody"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/b40b429b9edeb8cdf2ddb1665dbd71c93cfb87bc/aaron-neville-warm-your-heart-import-xrcd2-1991/04.flac"
+  - title: "Don't Go Please Stay"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/9c455c5fba758c11065f5fc12ca677c8958bb256/aaron-neville-warm-your-heart-import-xrcd2-1991/05.flac"
+  - title: "With You In Mind"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/bd5a9a78c56d73e1445c7bf02020047b01499f4d/aaron-neville-warm-your-heart-import-xrcd2-1991/06.flac"
+  - title: "That's The Way She Loves"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/6bf3a672d4331343c993b8dce7cfe0a236b15a6e/aaron-neville-warm-your-heart-import-xrcd2-1991/07.flac"
+  - title: "Angola Bound"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/ad844f14332103ed8b88fe3e88cf2d4f70381a09/aaron-neville-warm-your-heart-import-xrcd2-1991/08.flac"
+  - title: "Close Your Eyes"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/dded48f89872204cf1f7e438ea3adfd0825c7d43/aaron-neville-warm-your-heart-import-xrcd2-1991/09.flac"
+  - title: "La Vie Dansante"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/8e89ec9e6f7bcc5b57443130da1732a2d968bae5/aaron-neville-warm-your-heart-import-xrcd2-1991/10.flac"
+  - title: "Warm Your Heart"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/c052b6198de6793ec1c8694f33357132dcd07c12/aaron-neville-warm-your-heart-import-xrcd2-1991/11.flac"
+  - title: "I Bid You Goodnight"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/b82f55804f10770496e0056f33a005c2ff66f2bb/aaron-neville-warm-your-heart-import-xrcd2-1991/12.flac"
+  - title: "Ave Maria"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/2d960242386850fa0de6159a4bdbc26569f9f3d5/aaron-neville-warm-your-heart-import-xrcd2-1991/13.flac"
+  - title: "House On A Hill"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617901/5aae3fccd8b969865883d6b78225ec4d3e3f5bba/aaron-neville-warm-your-heart-import-xrcd2-1991/14.flac"
+---
+
+<p>Aaron Neville《Warm Your Heart》，1991 年，14 首。</p>
