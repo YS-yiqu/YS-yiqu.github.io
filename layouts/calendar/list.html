@@ -137,6 +137,16 @@
   a.cal-ev { color: inherit; text-decoration: none; }
   a.cal-ev:hover { filter: saturate(1.15); }
   .cal-ev-link .cal-ev-title { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  /* 有交付物的块：右上角一个折角，一眼分出「有东西可点」和「只是做完了」 */
+  .cal-ev-link::after {
+    content: "";
+    position: absolute;
+    top: 0; right: 0;
+    width: 0; height: 0;
+    border-top: 9px solid rgba(45, 140, 240, .8);
+    border-left: 9px solid transparent;
+    pointer-events: none;
+  }
   .cal-me-link { cursor: pointer; }
   .cal-me-link:hover span { text-decoration: underline; }
   .cal-dr-c a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
@@ -436,7 +446,7 @@
       var w = 100 / n;
       var shortBlock = hgt < 36;
       var oneLine = hgt < 50;
-      var tip = (e.done ? '✓ ' : '') + e.title + ' ' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + e.place : '') + (e.note ? '\n' + e.note : '') + (e.url ? '\n（点开看做法）' : '');
+      var tip = (e.done ? '✓ ' : '') + e.title + ' ' + hm(e.s) + '–' + hm(e.e) + (e.place ? ' · ' + e.place : '') + (e.note ? '\n' + e.note : '') + (e.url ? '\n（有交付物，点开看）' : '');
       var tag = e.url ? 'a' : 'div';
       return '<' + tag + ' class="cal-ev' + (shortBlock ? ' cal-ev-s' : '') + (n > 1 ? ' cal-ev-narrow' : '') + (e.url ? ' cal-ev-link' : '') + (oneLine ? ' cal-ev-1l' : '') + (e.done ? ' cal-ev-done' : '') + '"' +
         ' style="top:' + top.toFixed(1) + 'px;height:' + hgt.toFixed(1) + 'px;left:calc(' + (e.lane * w).toFixed(3) + '% + 1px);width:calc(' + w.toFixed(3) + '% - 3px);--c:' + e.c + '"' +
@@ -633,10 +643,12 @@
       });
       if (!seen.length) { document.getElementById('calLegend').innerHTML = ''; return; }
       var hasDone = EV.some(function (e) { return e.done; });
+      var hasLink = EV.some(function (e) { return e.url; });
       document.getElementById('calLegend').innerHTML = seen.map(function (x) {
         return '<span class="cal-lg"><i style="--c:' + x.c + '"></i>' + esc(x.t) + '</span>';
       }).join('') +
         (hasDone ? '<span class="cal-lg"><i style="--c:' + DONE_C + '"></i>✓ 已完成（灰、带删除线）</span>' : '') +
+        (hasLink ? '<span class="cal-lg cal-lg-link">◤ 右上角折角＝有交付物，点开跳转</span>' : '') +
         '<span class="cal-lg"><i style="--c:#b9bcc2"></i>空白格＝空闲</span>';
     }
 
