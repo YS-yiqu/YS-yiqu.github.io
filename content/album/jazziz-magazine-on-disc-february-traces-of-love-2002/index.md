@@ -1,0 +1,38 @@
+---
+title: "Magazine On-Disc February - Traces Of Love"
+artist: "Jazziz"
+year: 2002
+date: "2002-01-01"
+release_date: "2002"
+tracks:
+  - title: "Opening To (Love)"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/b2398d094e5c13f59bb812f5d9316e936b8ffed9/jazziz-magazine-on-disc-february-traces-of-love-2002/01.flac"
+  - title: "Heart's Desire"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/d2c8ba4e5f417c74b9ead5c73c9fd1248b4725df/jazziz-magazine-on-disc-february-traces-of-love-2002/02.flac"
+  - title: "Who's Looking For Me"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/747af6e028e3d3c5f522580ea5becba5ee8b8a4f/jazziz-magazine-on-disc-february-traces-of-love-2002/03.flac"
+  - title: "'Round Midnight"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/c359fa9686eb0bf2782d05af3598d04984853216/jazziz-magazine-on-disc-february-traces-of-love-2002/04.flac"
+  - title: "Yvonne"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/023674512fd32f63ca644189eafc6385592d6f31/jazziz-magazine-on-disc-february-traces-of-love-2002/05.flac"
+  - title: "Simple Things"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/705cc65d06a216daa51a79d1eec729c402d22ae7/jazziz-magazine-on-disc-february-traces-of-love-2002/06.flac"
+  - title: "Anytime"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/44a1172f45a356827b17bdadceb9ef6ceb845908/jazziz-magazine-on-disc-february-traces-of-love-2002/07.flac"
+  - title: "With All That I Am"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/a145b17b8fdc805f883962f1bddebc3bafd6ea8c/jazziz-magazine-on-disc-february-traces-of-love-2002/08.flac"
+  - title: "Tuesday Afternoon"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/ddbfbf5880dc598abbbc51c5440ada9b6039fd44/jazziz-magazine-on-disc-february-traces-of-love-2002/09.flac"
+  - title: "Love Train-Oh Girl-Betcha By Golly Wow-Midnight Train To GA"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/1868d3dab7335d233c10350b61a82941f6df95ec/jazziz-magazine-on-disc-february-traces-of-love-2002/10.flac"
+  - title: "Turn Me On"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/c29e3241121e2432227784bce8d01cecf916644e/jazziz-magazine-on-disc-february-traces-of-love-2002/11.flac"
+  - title: "Oh, Heaven"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/7ba06cd92f90feb8f7cbd7857b18a4ea343ac80b/jazziz-magazine-on-disc-february-traces-of-love-2002/12.flac"
+  - title: "One Single Rose"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/35b5b10c2abefb2f9e0bfaad09b594756b6bc96c/jazziz-magazine-on-disc-february-traces-of-love-2002/13.flac"
+  - title: "River Of Joy"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617940/6de78fa47d3d1572c04b37fcff740a82208eb1ef/jazziz-magazine-on-disc-february-traces-of-love-2002/14.flac"
+---
+
+<p>Jazziz《Magazine On-Disc February - Traces Of Love》，2002 年，14 首。</p>

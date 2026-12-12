@@ -1,0 +1,36 @@
+---
+title: "Magia"
+artist: "Álvaro Soler"
+year: 2021
+date: "2021-01-01"
+release_date: "2021"
+tracks:
+  - title: "Magia"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/e6124c6edfe00df584c0808bd8b48ca39f959428/alvaro-soler-magia-2021/01.flac"
+  - title: "Despiertos"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/76d3334290483e08fe6111bbaccd411509f7121a/alvaro-soler-magia-2021/02.flac"
+  - title: "Mañana (feat. Cali y El Dandee)"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/76043ff92b6c2c886ab7a93e8fb2bbe84bb90eef/alvaro-soler-magia-2021/03.flac"
+  - title: "Tipo normal"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/2294474732731615269fd899062a3827ac99dad8/alvaro-soler-magia-2021/04.flac"
+  - title: "Si te vas"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/cddf779e33d03d3f5bc3f067cd4a2d84276b337f/alvaro-soler-magia-2021/05.flac"
+  - title: "Déjala que baile"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/3f45d4a29c410787f450fb976364330e7901bd36/alvaro-soler-magia-2021/06.flac"
+  - title: "Amor para llevar"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/6b6fd9af4cbe3e1d5f0fff76f90fbeefae334009/alvaro-soler-magia-2021/07.flac"
+  - title: "Te busqué"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/78a1e84b82a5da530470969c569f8c182f774ca5/alvaro-soler-magia-2021/08.flac"
+  - title: "En tu piel"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/0615078547071208196131daf77d2b23c1b51aef/alvaro-soler-magia-2021/09.flac"
+  - title: "Hawaii"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/3214cfea602139fb2ea47db0b7b416a199159205/alvaro-soler-magia-2021/10.flac"
+  - title: "Diferente (feat. Greg Taro)"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/e42f1bb860d18b36420ad67fb3a5baf410e480fe/alvaro-soler-magia-2021/11.flac"
+  - title: "No te entiendo"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/c141682c0cae76926224bf9ad0873362f128877f/alvaro-soler-magia-2021/12.flac"
+  - title: "Alma de luz"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617943/a2439e613140642816a45035d1fcaa0437b7f14c/alvaro-soler-magia-2021/13.flac"
+---
+
+<p>Álvaro Soler《Magia》，2021 年，13 首。</p>

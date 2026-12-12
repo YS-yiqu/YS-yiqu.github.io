@@ -1,0 +1,35 @@
+---
+title: "一人有一个梦想"
+artist: "黎瑞恩"
+slug: "lirui-en-yiren-yigemengxiang"
+year: 1993
+date: "1993-01-01"
+release_date: "1993"
+tracks:
+  - title: "多情"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/a032e49c471408d790a1a75b23c4ca95886ebbb9/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/01.flac"
+  - title: "这夜仍然温暖"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/c8acaffe898069544779ec75d026388b14460ac0/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/02.flac"
+  - title: "一人有一个梦想"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/8444f8ca927fd75c04fd21ce1f20802703f373ea/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/03.flac"
+  - title: "爱你这样傻"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/2e498ee819ebc195b99bc2d5433d549484dfd5f6/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/04.flac"
+  - title: "玉女心经"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/71e4b5c813a2e6e3a628f9cc02d9ffc04806b19e/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/05.flac"
+  - title: "遥远的歌"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/2c34a93c9b2942a400f0069da2135af46e901eb3/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/06.flac"
+  - title: "梦想一天"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/bea5b24d55ee080ba68f09d7183956ed4f170402/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/07.flac"
+  - title: "但愿给恋火灼伤"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/a7ea74b4994fe930763c0b420c2d600ebd9a4599/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/08.flac"
+  - title: "不知不觉想起你"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/5bc12c277d14e163477becfb8eb6c86cc5d776c9/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/09.flac"
+  - title: "我是不是真的恋爱了"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/84f663e572c329f19c20683ebdbd287315966d26/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/10.flac"
+  - title: "放下了心事"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/1a08071201c664be110fdb04bfc895542dc3859b/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/11.flac"
+  - title: "正义 (Warrior Mix)"
+    audio: "https://wenyichao.duckdns.org:8443/m/s/1828617964/fafb51f936720ab7d7300192e4576eef8810fcff/%E9%BB%8E%E7%91%9E%E6%81%A9-%E4%B8%80%E4%BA%BA%E6%9C%89%E4%B8%80%E4%B8%AA%E6%A2%A6%E6%83%B3/12.flac"
+---
+
+<p>黎瑞恩《一人有一个梦想》，1993 年，12 首。</p>
