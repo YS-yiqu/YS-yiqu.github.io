@@ -800,6 +800,14 @@
       return out;
     }
 
+    /* 手机粘贴常带全角连字符、弯引号、换行：统一清成纯 base64url，只留字符本身 */
+    function cleanKey(s) {
+      s = String(s || '');
+      s = s.replace(/[\uFF01-\uFF5E]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+      s = s.replace(/[\u2010-\u2015\u2212]/g, '-');
+      return s.replace(/[^A-Za-z0-9_-]/g, '');
+    }
+
     function showLock(text) {
       lock.classList.remove('cal-off');
       root.classList.add('cal-locked');
@@ -808,6 +816,7 @@
     }
 
     async function unlock(keyStr) {
+      keyStr = cleanKey(keyStr);
       var raw = b64d(keyStr);
       if (raw.length !== 32) throw new Error('bad key length');
       var k = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
@@ -839,7 +848,7 @@
     }
 
     async function submit() {
-      var v = inp.value.trim();
+      var v = cleanKey(inp.value);
       if (!v) return;
       btn.disabled = true;
       msg.textContent = '';
@@ -848,7 +857,7 @@
         try { localStorage.setItem(LS, v); } catch (e) {}
         inp.value = '';
       } catch (e) {
-        msg.textContent = '密钥不对，再试一次（注意大小写，别带多余空格）。';
+        msg.textContent = '密钥不对：应为 43 位、大小写敏感，整串复制后重试。';
         btn.disabled = false;
       }
     }
