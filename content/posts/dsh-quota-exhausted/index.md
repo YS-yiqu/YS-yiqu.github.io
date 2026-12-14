@@ -48,6 +48,6 @@ else if (status === 429 || type === 'rate_limit_error') code = 'RATE_LIMIT'
 
 如果余额花得比预想快，可以去平台的用量明细看看是不是同一个Key还在别处用着。另外，Agent每调用一次工具都要再请求一次模型，一轮对话背后往往有很多次请求，这不属于故障，只是账要算清楚。
 
-> 参考：DeepSeek API文档《错误码》（402余额不足）https://api-docs.deepseek.com/zh-cn/quick_start/error_codes/ ；充值页 https://platform.deepseek.com/top_up
+> 参考：DeepSeek API文档《错误码》[402余额不足](https://api-docs.deepseek.com/zh-cn/quick_start/error_codes/)；充值页 [platform.deepseek.com/top_up](https://platform.deepseek.com/top_up)
 
 看到这两行字，先去看余额，不用先怀疑自己的问题描述。
