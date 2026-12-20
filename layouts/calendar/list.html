@@ -168,6 +168,7 @@
   .cal-modal-box { width: min(420px, 100%); box-sizing: border-box; background: var(--entry, #fff); color: var(--primary, #1c1f23); border-radius: 12px; padding: 16px 18px 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
   .cal-modal-box h3 { margin: 0 0 2px; font-size: 15px; }
   .cal-modal-sub { font-size: 12px; color: var(--secondary, #6b7280); margin: 0 0 12px; }
+  .cal-task-title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
   .cal-modal-row { margin-bottom: 9px; }
   .cal-modal-row label { display: block; font-size: 11.5px; color: var(--secondary, #6b7280); margin-bottom: 2px; }
   .cal-modal-row input, .cal-modal-row select { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; padding: 7px 9px; border: 1px solid var(--border, #d7dbe3); border-radius: 7px; background: var(--theme, #fff); color: var(--primary, #1c1f23); }
@@ -738,7 +739,10 @@
       var blk = ev.target.closest ? ev.target.closest('.cal-ev') : null;
       if (blk) {
         if (blk.getAttribute('href')) return;   /* 挂了链接的块：交给浏览器跳转 */
-        state.day = parseDate(blk.getAttribute('data-key')) || state.day;
+        var kk = blk.getAttribute('data-key'), ss = parseInt(blk.getAttribute('data-s'), 10);
+        var task = EV.filter(function (x) { return x.key === kk && x.s === ss; })[0];
+        if (task) { openTaskMenu(task); return; }
+        state.day = parseDate(kk) || state.day;
         renderDay();
         var panel = document.getElementById('calDay');
         if (panel && panel.getBoundingClientRect().top > window.innerHeight - 80) {
@@ -931,6 +935,112 @@
       }
       document.getElementById('calNewSave').onclick = save;
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') save(); });
+    }
+
+    /* ---------- 点任务块：提交交付物（挂到这条任务上） ---------- */
+    function calApi(path, body) {
+      var key = '';
+      try { key = localStorage.getItem('cal.key.v1') || ''; } catch (e) {}
+      return fetch('https://wenyichao.duckdns.org:8443' + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Cal-Key': key },
+        body: JSON.stringify(body)
+      }).then(function (r) { return r.json(); });
+    }
+
+    function closeCalModals() {
+      var old = document.querySelectorAll('.cal-modal');
+      for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+    }
+
+    function openTaskMenu(task) {
+      closeCalModals();
+      var wrap = document.createElement('div');
+      wrap.className = 'cal-modal';
+      wrap.id = 'calTaskModal';
+      wrap.innerHTML =
+        '<div class="cal-modal-box">' +
+        '<h3>任务</h3>' +
+        '<p class="cal-modal-sub">' + esc(task.key) + '　' + hm(task.s) + '–' + hm(task.e) + (task.done ? '　✓ 已完成' : '') + '</p>' +
+        '<p class="cal-task-title">' + esc(task.title) + '</p>' +
+        '<div class="cal-modal-btns">' +
+        '<button type="button" id="calTaskClose">取消</button>' +
+        '<button type="button" class="p" id="calTaskDeliv">提交交付物</button>' +
+        '</div>' +
+        '<p class="cal-modal-sub" style="margin:10px 0 0">改任务名、删任务、加待办去 <a href="https://wenyichao.duckdns.org:8443/p/cal/" target="_blank" rel="noopener">日历管理</a>。</p>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      document.getElementById('calTaskClose').onclick = function () { wrap.parentNode.removeChild(wrap); };
+      wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.parentNode.removeChild(wrap); });
+      document.getElementById('calTaskDeliv').onclick = function () { openAddDeliverable(task); };
+    }
+
+    function openAddDeliverable(task) {
+      closeCalModals();
+      var wrap = document.createElement('div');
+      wrap.className = 'cal-modal';
+      wrap.id = 'calDelivModal';
+      wrap.innerHTML =
+        '<div class="cal-modal-box">' +
+        '<h3>提交交付物</h3>' +
+        '<p class="cal-modal-sub">' + esc(task.key) + '　' + hm(task.s) + '–' + hm(task.e) + '　任务：' + esc(task.title) + '</p>' +
+        '<div class="cal-modal-row"><label>标题</label><input id="dNewTitle" type="text"></div>' +
+        '<div class="cal-modal-row"><label>一句话说明</label><input id="dNewSummary" type="text" placeholder="可留空"></div>' +
+        '<div class="cal-modal-row"><label>说明</label><textarea id="dNewBody" rows="2" style="width:100%;box-sizing:border-box;font:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--border,#d7dbe3);border-radius:7px;background:var(--theme,#fff);color:var(--primary,#1c1f23)"></textarea></div>' +
+        '<div class="cal-modal-row"><label>文件（可多选，可空）</label><input id="dNewFiles" type="file" multiple></div>' +
+        '<label style="display:flex;gap:6px;align-items:center;font-size:13px"><input id="dNewDone" type="checkbox" checked style="width:auto"> 同时标为完成</label>' +
+        '<div class="cal-modal-btns"><button type="button" id="dNewCancel">取消</button><button type="button" class="p" id="dNewSave">提交</button></div>' +
+        '<p class="cal-modal-msg" id="dNewMsg"></p>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      var titleInp = document.getElementById('dNewTitle');
+      titleInp.value = task.title;
+      var msgEl = document.getElementById('dNewMsg');
+      document.getElementById('dNewCancel').onclick = function () { wrap.parentNode.removeChild(wrap); };
+      wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.parentNode.removeChild(wrap); });
+      document.getElementById('dNewSave').onclick = function () {
+        var title = titleInp.value.trim();
+        if (!title) { msgEl.textContent = '标题要填'; return; }
+        var btn = document.getElementById('dNewSave');
+        btn.disabled = true;
+        msgEl.textContent = '提交中…';
+        var files = Array.prototype.slice.call(document.getElementById('dNewFiles').files || []);
+        calApi('/cal/deliv/new', {
+          title: title, date: task.key, tag: task.tag || '工作',
+          summary: document.getElementById('dNewSummary').value.trim(),
+          body: document.getElementById('dNewBody').value.trim(),
+          files: files.map(function (f) { return f.name; })
+        }).then(function (res) {
+          if (!res || !res.ok) throw new Error((res && res.message) || '没存上');
+          var slug = res.slug;
+          var key = '';
+          try { key = localStorage.getItem('cal.key.v1') || ''; } catch (e) {}
+          var chain = Promise.resolve();
+          files.forEach(function (f, i) {
+            chain = chain.then(function () {
+              if (!res.files[i]) return null;
+              var u = 'https://wenyichao.duckdns.org:8443/cal/deliv/file?slug=' +
+                encodeURIComponent(slug) + '&path=' + encodeURIComponent(res.files[i].path);
+              return fetch(u, { method: 'POST', headers: { 'X-Cal-Key': key, 'Content-Type': 'application/octet-stream' }, body: f })
+                .then(function (r) { return r.json(); })
+                .then(function (j) { if (!j || !j.ok) throw new Error('文件没传上：' + f.name); });
+            });
+          });
+          return chain.then(function () {
+            return calApi('/cal/setlink', {
+              date: task.key, start: hm(task.s), title: task.title,
+              url: 'https://wenyichao.duckdns.org:8443/p/' + slug,
+              done: document.getElementById('dNewDone').checked ? '1' : ''
+            });
+          }).then(function (j2) {
+            if (!j2 || !j2.ok) throw new Error((j2 && j2.message) || '任务没挂上');
+            location.reload();
+          });
+        }).catch(function (err) {
+          btn.disabled = false;
+          msgEl.textContent = err && err.message ? err.message : '没存上';
+        });
+      };
     }
 
     if (!root.__calDrag) {
