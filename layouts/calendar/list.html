@@ -54,6 +54,9 @@
   .cal-switch button { border: 0; background: var(--entry); color: var(--secondary); padding: 4px 15px; font: inherit; font-size: 13px; cursor: pointer; }
   .cal-switch button + button { border-left: 1px solid var(--border); }
   .cal-switch button.on { background: #2d8cf0; color: #fff; }
+  .cal-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  a.cal-add { border: 1px solid var(--border); background: var(--entry); color: var(--primary); border-radius: 7px; padding: 4px 11px; font-size: 13px; line-height: 1.5; text-decoration: none; }
+  a.cal-add:hover { background: var(--code-bg); border-color: var(--tertiary); }
 
   /* 一周视图 */
   .cal-week { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--theme); }
@@ -281,9 +284,12 @@
       <button type="button" class="cal-btn cal-arrow" id="calNext" aria-label="下一页">›</button>
       <span class="cal-range" id="calRange">—</span>
     </div>
-    <div class="cal-switch" id="calSwitch">
-      <button type="button" data-view="week" class="on">周</button>
-      <button type="button" data-view="month">月</button>
+    <div class="cal-right">
+      <a class="cal-add" id="calAdd" href="https://wenyichao.duckdns.org:8443/p/cal/" target="_blank" rel="noopener">＋ 添加任务</a>
+      <div class="cal-switch" id="calSwitch">
+        <button type="button" data-view="week" class="on">周</button>
+        <button type="button" data-view="month">月</button>
+      </div>
     </div>
   </div>
 
@@ -305,7 +311,7 @@
   <section class="cal-idle cal-off" id="calIdle"></section>
   <section class="cal-day cal-off" id="calDay"></section>
 
-  <p class="cal-hint">日程数据以密文随页面发布，只有带密钥的浏览器能解开；空闲统计的起止时间在 <b>content/calendar/_index.md</b> 的 dayStart／dayEnd。要加、要改，把内容发我即可，不用你自己动手。</p>
+  <p class="cal-hint">日程数据以密文随页面发布，只有带密钥的浏览器能解开；数据存在绿联云，加、改、删点右上「＋ 添加任务」（要绿联云口令）。空闲统计的起止时间在 <b>content/calendar/_index.md</b> 的 dayStart／dayEnd。</p>
   </div>
 
   <aside class="cal-side" id="calSide">
@@ -815,13 +821,34 @@
       setTimeout(function () { try { inp.focus(); } catch (e) {} }, 30);
     }
 
+    var CAL_REMOTE = 'https://wenyichao.duckdns.org:8443/cal/data';
+
+    async function fetchBlob() {
+      try {
+        var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 3500);
+        var r = await fetch(CAL_REMOTE + '?t=' + Date.now(),
+          { cache: 'no-store', signal: ctl ? ctl.signal : undefined });
+        clearTimeout(timer);
+        if (!r.ok) return '';
+        var j = JSON.parse(await r.text());
+        if (j && j.n && j.c) return JSON.stringify(j);
+      } catch (e) {}
+      return '';
+    }
+
     async function unlock(keyStr) {
       keyStr = cleanKey(keyStr);
       var raw = b64d(keyStr);
       if (raw.length !== 32) throw new Error('bad key length');
+      // 先用内嵌密文解（离线也能进）；再拉绿联云上最新的密文，拉到就覆盖
       var k = await crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']);
       var blob = JSON.parse(root.getAttribute('data-blob') || '{}');
       if (!blob.n || !blob.c) throw new Error('no cipher');
+      var remote = await fetchBlob();
+      if (remote) {
+        try { blob = JSON.parse(remote); root.setAttribute('data-blob', remote); } catch (e) {}
+      }
       var pt = await crypto.subtle.decrypt(
         { name: 'AES-GCM', iv: b64d(blob.n), additionalData: new TextEncoder().encode('cal-v1') },
         k, b64d(blob.c)
