@@ -165,7 +165,7 @@
     overflow: hidden; white-space: nowrap; pointer-events: none;
   }
   .cal-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(20, 25, 35, .35); display: flex; align-items: center; justify-content: center; padding: 16px; }
-  .cal-modal-box { width: min(420px, 100%); box-sizing: border-box; background: var(--entry, #fff); color: var(--primary, #1c1f23); border-radius: 12px; padding: 16px 18px 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+  .cal-modal-box { width: min(420px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; box-sizing: border-box; background: var(--entry, #fff); color: var(--primary, #1c1f23); border-radius: 12px; padding: 16px 18px 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
   .cal-modal-box h3 { margin: 0 0 2px; font-size: 15px; }
   .cal-modal-sub { font-size: 12px; color: var(--secondary, #6b7280); margin: 0 0 12px; }
   .cal-task-title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
