@@ -1,16 +1,40 @@
 ---
 title: "怎么查期刊是不是SCI、EI、中文核心"
 date: 2026-12-22T15:10:00+08:00
-lastmod: 2026-12-22T15:17:00+08:00
-description: "查期刊收录，别只问知网。SCIE看Master Journal List，EI看Compendex来源清单，北大核心看《中文核心期刊要目总览》，CSSCI、CSCD、科技核心各有官网。原指南附带的21份历年目录PDF也放到了本站。"
+lastmod: 2026-12-22T15:58:00+08:00
+description: "查期刊收录，别只问知网。SCIE看Master Journal List，EI看Compendex来源清单，北大核心看《中文核心期刊要目总览》，CSSCI、CSCD、科技核心各有官网。文首可按刊名查它在本站哪份目录里；文末附原文的21份历年PDF和北大核心2023名录。"
 tags: ["期刊", "SCI", "EI", "中文核心", "文献检索"]
 categories: ["学习"]
 draft: false
 ---
 
+<link rel="stylesheet" href="journal-search.css">
+
 投稿、评职称、报奖时，常会碰到“期刊是不是SCI/EI/中文核心”这个问题。这三样不是一套高低等级，也没有哪一个网站能一次查全。SCI、EI是国际检索数据库，中文核心通常指北京大学图书馆的《中文核心期刊要目总览》。查之前还要记住：查期刊和查一篇具体论文，是两件事。
 
-下面按北京师范大学珠海校区图书馆《核心期刊指南》（2025年7月10日）的框架整理。原文以“去哪里查”为主，我补了知网、ESCI和版本时间的提醒；原文附带的21份历年目录PDF也都下载到了本站。
+下面按北京师范大学珠海校区图书馆《核心期刊指南》（2025年7月10日）的框架整理。原文以“去哪里查”为主，我补了知网、ESCI和版本时间的提醒；原文附带的21份历年目录PDF也都下载到了本站。文首另加了一个站内检索，可以输入刊名看它在本站哪份目录里命中；为补上原指南没有提供的北大核心名录，我还放入了2023年版的完整名录Excel。
+
+## 先查一本刊
+
+<div class="jsearch" id="journal-search">
+  <form class="jsearch-form" role="search" action="" method="get">
+    <label class="jsearch-label" for="journal-search-input">输入期刊名</label>
+    <div class="jsearch-controls">
+      <input class="jsearch-input" id="journal-search-input" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="例如：核电子学与探测技术">
+      <button class="jsearch-button" id="journal-search-button" type="submit" disabled>查一下</button>
+    </div>
+  </form>
+  <p class="jsearch-hint">输入完整刊名或其中几个字，按回车或点“查一下”。试一下：<button class="jsearch-example" type="button" data-q="核电子学与探测技术">核电子学与探测技术</button>。</p>
+  <p class="jsearch-hint">检索范围是本站22份目录文件（21份历年PDF＋2023年版北大核心名录Excel）。未命中不等于不是核心期刊，现行收录还要按下面的官方入口核对。</p>
+  <p class="jsearch-status" id="journal-search-status" role="status">正在载入目录索引…</p>
+  <noscript><p class="jsearch-empty">站内检索需要启用JavaScript；也可以直接往下翻目录文件。</p></noscript>
+  <div class="jsearch-output" id="journal-search-output">
+    <p class="jsearch-summary" id="journal-search-summary" aria-live="polite"></p>
+    <div class="jsearch-results" id="journal-search-results"></div>
+  </div>
+</div>
+
+<script src="journal-search.js" defer></script>
 
 ## 查期刊收录，认准官方入口
 
@@ -37,6 +61,8 @@ draft: false
 ## 原文附带的历年目录PDF
 
 下面21份PDF是《核心期刊指南》页面所附的历年目录，已从原链接下载并原样放到本站，文件名换成了便于链接的英文。它们只是历年版本，不能拿2016年的目录判断2026年是否仍是核心；具体用哪一版，以单位要求为准。
+
+另外补入了[《中文核心期刊要目总览》2023年版完整名录（Excel）](pkucore-2023.xlsx)，共1987种，按分类排列。这份补充名录不来自原指南，用于站内检索和核对；2023年版的正式出版物是纸本图书。
 
 **CSSCI来源期刊目录**
 
