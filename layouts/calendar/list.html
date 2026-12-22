@@ -157,7 +157,7 @@
   .cal-dr-c a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
   /* 在空白格按住往下拖：按 30 分钟一档新建任务 */
-  .cal-col { cursor: crosshair; }
+  .cal-col { cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   .cal-dragsel {
     position: absolute; left: 2px; right: 2px; z-index: 4; box-sizing: border-box;
     background: rgba(45, 140, 240, .16); border: 1px dashed #2d8cf0; border-radius: 6px;
@@ -332,7 +332,7 @@
   <section class="cal-idle cal-off" id="calIdle"></section>
   <section class="cal-day cal-off" id="calDay"></section>
 
-  <p class="cal-hint">日程数据以密文随页面发布，只有带密钥的浏览器能解开；数据存在绿联云，加、改、删点右上「＋ 添加任务」（要绿联云口令），在空白格按住往下拖也能新建（30 分钟一档，鼠标）。空闲统计的起止时间在 <b>content/calendar/_index.md</b> 的 dayStart／dayEnd。</p>
+  <p class="cal-hint">日程数据以密文随页面发布，只有带密钥的浏览器能解开；数据存在绿联云，加、改、删点右上「＋ 添加任务」（要绿联云口令），在空白格按住往下拖也能新建（30 分钟一档）；手机轻点空白格＝半小时，长按 0.4 秒再拖选时段。空闲统计的起止时间在 <b>content/calendar/_index.md</b> 的 dayStart／dayEnd。</p>
   </div>
 
   <aside class="cal-side" id="calSide">
@@ -806,7 +806,8 @@
     }
 
     /* ---------- 空白格按住往下拖：30 分钟一档新建任务 ----------
-       鼠标/触控笔可用；触屏不拦滚动，仍点右上「＋ 添加任务」。 */
+       鼠标：按住拖。触屏：轻点＝该半小时一档；长按 0.4 秒再拖＝选时间段；
+       普通滑动仍滚页面（长按启动后才拦滚动）。 */
     var CAL_ADD_URL = 'https://wenyichao.duckdns.org:8443/cal/add';
     var dragSel = null;
 
@@ -841,8 +842,54 @@
       dragUnbind();
     }
 
+    var touchPending = null;
+
+    function touchClear() {
+      if (touchPending) {
+        if (touchPending.timer) clearTimeout(touchPending.timer);
+        touchPending = null;
+      }
+      document.removeEventListener('pointermove', touchMove);
+      document.removeEventListener('pointerup', touchUp);
+      document.removeEventListener('pointercancel', touchCancel);
+      document.removeEventListener('touchmove', blockTouchScroll);
+    }
+
+    function blockTouchScroll(e) {
+      if (!dragSel) return;
+      e.preventDefault();
+      if (e.touches && e.touches[0]) dragMoveY(e.touches[0].clientY);
+    }
+
+    function touchMove(ev) {
+      if (!touchPending) return;
+      if (dragSel) { dragMoveY(ev.clientY); return; }
+      var dx = ev.clientX - touchPending.x, dy = ev.clientY - touchPending.y;
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) touchClear();   // 这是要滚页面，不拦
+    }
+
+    function touchUp(ev) {
+      if (dragSel) {
+        var d = dragSel;
+        var day = d.day, start = d.start, end = d.end;
+        dragClean();
+        touchClear();
+        openNewTask(day, start, end);
+        return;
+      }
+      if (touchPending) {
+        var p = touchPending;
+        touchClear();
+        openNewTask(p.day, p.start, p.start + 30);   // 轻点：半小时一档
+      }
+    }
+
+    function touchCancel() {
+      if (dragSel) dragClean();
+      touchClear();
+    }
+
     function dragDown(ev) {
-      if (ev.pointerType === 'touch') return;
       if (ev.button !== 0) return;
       var t = ev.target;
       if (!t || !t.closest) return;
@@ -852,12 +899,30 @@
       var r = col.getBoundingClientRect();
       if (!r.height) return;
       dragClean();
+      touchClear();
       var startMin = window.__calStartH * 60;
       var pxMin = r.height / (24 * 60 - startMin);
       var m = startMin + (ev.clientY - r.top) / pxMin;
       var start = snapHalf(m, true);
       if (start < startMin) start = startMin;
       if (start > 24 * 60 - 30) start = 24 * 60 - 30;
+      if (ev.pointerType === 'touch') {
+        touchPending = { col: col, day: col.getAttribute('data-day'), startMin: startMin, pxMin: pxMin,
+          start: start, x: ev.clientX, y: ev.clientY, timer: null };
+        touchPending.timer = setTimeout(function () {
+          if (!touchPending) return;
+          dragSel = { col: touchPending.col, day: touchPending.day, startMin: touchPending.startMin,
+            pxMin: touchPending.pxMin, start: touchPending.start, end: touchPending.start + 30, box: null };
+          document.addEventListener('touchmove', blockTouchScroll, { passive: false });
+          dragDraw();
+          try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+        }, 400);
+        document.addEventListener('pointermove', touchMove);
+        document.addEventListener('pointerup', touchUp);
+        document.addEventListener('pointercancel', touchCancel);
+        ev.preventDefault();   // 不要触发长按菜单/文字选择
+        return;
+      }
       dragSel = { col: col, day: col.getAttribute('data-day'), startMin: startMin, pxMin: pxMin, start: start, end: start + 30, box: null };
       ev.preventDefault();
       dragDraw();
@@ -866,15 +931,17 @@
       document.addEventListener('pointercancel', dragCancel);
     }
 
-    function dragMove(ev) {
+    function dragMoveY(clientY) {
       if (!dragSel) return;
       var r = dragSel.col.getBoundingClientRect();
-      var m = dragSel.startMin + (ev.clientY - r.top) / dragSel.pxMin;
+      var m = dragSel.startMin + (clientY - r.top) / dragSel.pxMin;
       var e = snapHalf(m, false);
       if (e < dragSel.start + 30) e = dragSel.start + 30;
       if (e > 24 * 60) e = 24 * 60;
       if (e !== dragSel.end) { dragSel.end = e; dragDraw(); }
     }
+
+    function dragMove(ev) { dragMoveY(ev.clientY); }
 
     function dragUp(ev) {
       if (!dragSel) return;
@@ -889,13 +956,23 @@
     function openNewTask(day, start, end) {
       var old = document.getElementById('calAddModal');
       if (old && old.parentNode) old.parentNode.removeChild(old);
+      var s0 = window.__calStartH * 60;
+      var oS = '', oE = '';
+      for (var mm = s0; mm <= 24 * 60; mm += 30) {
+        oS += '<option value="' + mm + '"' + (mm === start ? ' selected' : '') + '>' + hm(mm) + '</option>';
+        oE += '<option value="' + mm + '"' + (mm === end ? ' selected' : '') + '>' + hm(mm) + '</option>';
+      }
       var wrap = document.createElement('div');
       wrap.className = 'cal-modal';
       wrap.id = 'calAddModal';
       wrap.innerHTML =
         '<div class="cal-modal-box">' +
         '<h3>新建任务</h3>' +
-        '<p class="cal-modal-sub">' + esc(day) + '　' + hm(start) + '–' + hm(end) + '</p>' +
+        '<p class="cal-modal-sub">' + esc(day) + '</p>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
+        '<div class="cal-modal-row"><label>开始</label><select id="calNewStart">' + oS + '</select></div>' +
+        '<div class="cal-modal-row"><label>结束</label><select id="calNewEnd">' + oE + '</select></div>' +
+        '</div>' +
         '<div class="cal-modal-row"><label>标题</label><input id="calNewTitle" type="text" placeholder="必填"></div>' +
         '<div class="cal-modal-row"><label>标签</label><select id="calNewTag"><option>工作</option><option>学习</option><option>生活</option><option>待办</option><option>会议</option><option>通勤</option><option>运动</option><option>休息</option></select></div>' +
         '<div class="cal-modal-row"><label>备注</label><input id="calNewNote" type="text" placeholder="可留空"></div>' +
@@ -911,8 +988,11 @@
       function save() {
         var title = inp.value.trim();
         if (!title) { msgEl.textContent = '标题要填'; return; }
+        var sMin = parseInt(document.getElementById('calNewStart').value, 10);
+        var eMin = parseInt(document.getElementById('calNewEnd').value, 10);
+        if (!(eMin > sMin)) { msgEl.textContent = '结束时间要晚于开始时间'; return; }
         var body = {
-          date: day, start: hm(start), end: hm(end), title: title, place: '',
+          date: day, start: hm(sMin), end: hm(eMin), title: title, place: '',
           note: document.getElementById('calNewNote').value.trim(),
           tag: document.getElementById('calNewTag').value, repeat: '', url: '', done: ''
         };
@@ -928,9 +1008,9 @@
         }).then(function (r) { return r.json(); }).then(function (res) {
           if (res && res.ok) { location.reload(); }
           else { btn.disabled = false; msgEl.textContent = (res && res.message) || '没存上'; }
-        }).catch(function () {
+        }).catch(function (err) {
           btn.disabled = false;
-          msgEl.textContent = '连不上绿联云，稍后再试';
+          msgEl.textContent = '没连上绿联云（' + ((err && err.message) || '网络不通') + '）。再点一次保存重试；手机要能打开 https://wenyichao.duckdns.org:8443/p/ 才连得通。';
         });
       }
       document.getElementById('calNewSave').onclick = save;
