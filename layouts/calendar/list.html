@@ -13,6 +13,14 @@
   /* 右边待办栏：还没定时间的事放这儿，任务＋预计用时 */
   .cal-body { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 18px; align-items: start; }
   .cal-left { min-width: 0; }
+  .cal-cmt-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; padding: 8px 12px; border-radius: 9px; background: rgba(45, 140, 240, .12); border: 1px solid rgba(45, 140, 240, .4); font-size: 13px; color: var(--primary); }
+  .cal-cmt-notice button { border: 1px solid var(--border, #ccc); background: var(--entry, #fff); color: var(--primary); border-radius: 7px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+  .cal-cmt-notice .cal-cmt-view { background: #2d8cf0; border-color: #2d8cf0; color: #fff; font-weight: 600; }
+  .cal-cmt-row { padding: 8px 0; border-top: 1px dashed var(--border, #ddd); font-size: 13px; line-height: 1.6; }
+  .cal-cmt-row:first-of-type { border-top: 0; }
+  .cal-cmt-row.cal-cmt-new { background: rgba(45, 140, 240, .07); }
+  .cal-cmt-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--secondary, #888); }
+  .cal-cmt-meta a { color: #2d8cf0; text-decoration: none; }
   .cal-side { position: sticky; top: 24px; border: 1px solid var(--border); border-radius: 10px; background: var(--theme); padding: 12px 14px 6px; }
   .cal-side-h { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--primary); display: flex; align-items: baseline; gap: 6px; }
   .cal-side-h span { font-size: 10.5px; font-weight: 400; color: var(--secondary); }
@@ -298,6 +306,7 @@
 
   <div class="cal-body">
   <div class="cal-left">
+  <div id="calCmtNotice" class="cal-cmt-notice cal-off"></div>
   <div class="cal-bar">
     <div class="cal-nav">
       <button type="button" class="cal-btn cal-arrow" id="calPrev" aria-label="上一页">‹</button>
@@ -1123,6 +1132,61 @@
       };
     }
 
+    /* ---------- 评论提醒：密文里带的评论摘要，解锁后才看得到 ---------- */
+    function cmtNewList() {
+      var cs = window.__calComments || [], seen = window.__calSeen || '';
+      return cs.filter(function (c) { return !seen || (c.m || '') > seen; });
+    }
+
+    function renderCmtNotice() {
+      var el = document.getElementById('calCmtNotice');
+      if (!el) return;
+      var list = cmtNewList();
+      if (!list.length) { el.className = 'cal-cmt-notice cal-off'; el.innerHTML = ''; return; }
+      el.className = 'cal-cmt-notice';
+      el.innerHTML = '<span>💬 有 ' + list.length + ' 条新评论</span>' +
+        '<button type="button" class="cal-cmt-view" id="calCmtView">查看</button>' +
+        '<button type="button" id="calCmtSeen">全部已读</button>';
+      document.getElementById('calCmtView').onclick = openCmtPanel;
+      document.getElementById('calCmtSeen').onclick = markCmtSeen;
+    }
+
+    function openCmtPanel() {
+      closeCalModals();
+      var cs = (window.__calComments || []).slice().reverse();
+      var seen = window.__calSeen || '';
+      var rows = cs.map(function (c) {
+        var fresh = !seen || (c.m || '') > seen;
+        return '<div class="cal-cmt-row' + (fresh ? ' cal-cmt-new' : '') + '">' +
+          '<div class="cal-cmt-meta"><a href="' + esc('https://ys-yiqu.github.io' + c.p) + '" target="_blank" rel="noopener">' + esc(c.p) + '</a>' +
+          '<span>' + esc(c.m || '') + '</span></div>' +
+          '<div><b>' + esc(c.n || '匿名') + '</b>' + (c.r ? '（回复）' : '') + '：' + esc(c.t || '') + '</div></div>';
+      }).join('');
+      if (!cs.length) rows = '<p class="cal-modal-sub">还没有评论。</p>';
+      var wrap = document.createElement('div');
+      wrap.className = 'cal-modal';
+      wrap.id = 'calCmtModal';
+      wrap.innerHTML = '<div class="cal-modal-box" style="max-height:80vh;overflow-y:auto">' +
+        '<h3>评论</h3><p class="cal-modal-sub">最新的在上；点文章路径去回复</p>' + rows +
+        '<div class="cal-modal-btns"><button type="button" id="calCmtClose">关闭</button>' +
+        '<button type="button" class="p" id="calCmtSeen2">全部已读</button></div></div>';
+      document.body.appendChild(wrap);
+      document.getElementById('calCmtClose').onclick = function () { wrap.parentNode.removeChild(wrap); };
+      wrap.addEventListener('click', function (e) { if (e.target === wrap) wrap.parentNode.removeChild(wrap); });
+      var b2 = document.getElementById('calCmtSeen2');
+      if (b2) b2.onclick = markCmtSeen;
+    }
+
+    function markCmtSeen() {
+      var key = '';
+      try { key = localStorage.getItem('cal.key.v1') || ''; } catch (e) {}
+      fetch('https://wenyichao.duckdns.org:8443/cal/comments-seen', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Cal-Key': key }, body: '{}'
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (j && j.ok) location.reload(); else alert('没标上：' + ((j && j.message) || ''));
+      }).catch(function () { alert('连不上绿联云'); });
+    }
+
     if (!root.__calDrag) {
       root.__calDrag = true;
       root.addEventListener('pointerdown', dragDown);
@@ -1130,6 +1194,7 @@
 
     render();
     renderTodo();
+    renderCmtNotice();
   }
 
   /* ---------- 解锁 ----------
@@ -1203,6 +1268,8 @@
       var data = JSON.parse(new TextDecoder().decode(pt));
       var ev = Array.isArray(data) ? data : (data.ev || []);
       window.__calTodo = Array.isArray(data) ? [] : (data.todo || []);
+      window.__calComments = Array.isArray(data) ? [] : (data.comments || []);
+      window.__calSeen = Array.isArray(data) ? '' : (data.seen || '');
       root.setAttribute('data-events', JSON.stringify(ev));
       lock.classList.add('cal-off');
       root.classList.remove('cal-locked');

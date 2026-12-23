@@ -2,6 +2,10 @@
   <h2 class="cmt-h">评论</h2>
   <div id="cmt-list" class="cmt-list"><p class="cmt-loading">评论加载中…</p></div>
   <form id="cmt-form" class="cmt-form" autocomplete="off">
+    <div id="cmt-reply" class="cmt-reply" style="display:none">
+      <span>回复 <b id="cmt-reply-name"></b></span>
+      <button type="button" id="cmt-reply-cancel">取消</button>
+    </div>
     <input id="cmt-name" class="cmt-name" type="text" maxlength="24" placeholder="昵称（可不填，留空就是匿名）">
     <textarea id="cmt-text" class="cmt-text" rows="3" maxlength="2000" placeholder="说点什么…（不用登录，匿名或写昵称都行）" required></textarea>
     <div class="cmt-bar"><span id="cmt-msg" class="cmt-msg"></span><button id="cmt-send" type="submit">发表评论</button></div>
@@ -25,6 +29,11 @@
 .cmt-msg.cmt-err{color:#c94f4f}
 #cmt-send{border:0;background:#2d8cf0;color:#fff;font:inherit;font-size:13.5px;font-weight:600;padding:7px 16px;border-radius:8px;cursor:pointer}
 #cmt-send:disabled{opacity:.6;cursor:default}
+.cmt-reply{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--secondary,#666)}
+.cmt-reply button{border:1px solid var(--border,#ccc);background:transparent;color:inherit;border-radius:6px;padding:1px 8px;font-size:12px;cursor:pointer}
+.cmt-reply-btn{border:0;background:transparent;color:#2d8cf0;font-size:12px;cursor:pointer;padding:0 0 0 8px}
+.cmt-reply-btn:hover{text-decoration:underline}
+.cmt-item .cmt-item{margin:8px 0 0 14px;background:transparent;border-left:2px solid var(--border,#ddd);border-radius:0;padding:2px 0 2px 10px}
 @media(max-width:600px){.cmt-name{max-width:none}}
 </style>
 <script>
@@ -39,7 +48,12 @@
   var textEl = document.getElementById('cmt-text');
   var msgEl = document.getElementById('cmt-msg');
   var btn = document.getElementById('cmt-send');
+  var replyBar = document.getElementById('cmt-reply');
+  var replyName = document.getElementById('cmt-reply-name');
+  var replyTo = '';
   if (!listEl || !form) return;
+
+  try { nameEl.value = localStorage.getItem('cmt.name.v1') || ''; } catch (e) {}
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -47,13 +61,27 @@
     });
   }
   function showMsg(t, err) { msgEl.textContent = t || ''; msgEl.className = 'cmt-msg' + (err ? ' cmt-err' : ''); }
+
   function render(arr) {
     if (!arr || !arr.length) { listEl.innerHTML = '<p class="cmt-empty">还没有评论，来说两句吧（不用登录）。</p>'; return; }
-    listEl.innerHTML = arr.map(function (c) {
-      return '<div class="cmt-item"><div class="cmt-top"><span class="cmt-person">' + esc(c.name || '匿名') + '</span>' +
-        '<span class="cmt-time">' + esc(c.time || '') + '</span></div>' +
-        '<div class="cmt-body">' + esc(c.text || '') + '</div></div>';
-    }).join('');
+    var byId = {}, kids = {}, roots = [];
+    arr.forEach(function (c) { byId[c.id] = c; });
+    arr.forEach(function (c) {
+      if (c.replyTo && byId[c.replyTo]) (kids[c.replyTo] = kids[c.replyTo] || []).push(c);
+      else roots.push(c);
+    });
+    function itemHtml(c) {
+      var h = '<div class="cmt-item" data-id="' + esc(c.id) + '">' +
+        '<div class="cmt-top"><span class="cmt-person">' + esc(c.name || '匿名') + '</span>' +
+        '<span class="cmt-time">' + esc(c.time || '') +
+        '<button type="button" class="cmt-reply-btn" data-id="' + esc(c.id) + '" data-name="' + esc(c.name || '匿名') + '">回复</button></span></div>' +
+        '<div class="cmt-body">' + esc(c.text || '') + '</div>';
+      var ks = kids[c.id] || [];
+      ks.forEach(function (k) { h += itemHtml(k); });
+      h += '</div>';
+      return h;
+    }
+    listEl.innerHTML = roots.map(itemHtml).join('');
   }
   function load() {
     fetch(API + '/comments?path=' + encodeURIComponent(path) + '&t=' + Date.now(), { cache: 'no-store' })
@@ -66,6 +94,21 @@
         listEl.innerHTML = '<p class="cmt-empty">评论服务没连上（绿联云）。稍后刷新再试。</p>';
       });
   }
+  listEl.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.cmt-reply-btn') : null;
+    if (!b) return;
+    replyTo = b.getAttribute('data-id');
+    var nm = b.getAttribute('data-name') || '匿名';
+    replyName.textContent = nm;
+    replyBar.style.display = 'flex';
+    textEl.placeholder = '回复 ' + nm + '…（不用登录，匿名或写昵称都行）';
+    try { textEl.focus(); } catch (e) {}
+    if (textEl.scrollIntoView) textEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  document.getElementById('cmt-reply-cancel').onclick = function () {
+    replyTo = ''; replyBar.style.display = 'none';
+    textEl.placeholder = '说点什么…（不用登录，匿名或写昵称都行）';
+  };
   form.onsubmit = function (ev) {
     ev.preventDefault();
     var text = textEl.value.trim();
@@ -74,12 +117,15 @@
     fetch(API + '/comments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path: path, name: nameEl.value.trim(), text: text })
+      body: JSON.stringify({ path: path, name: nameEl.value.trim(), text: text, replyTo: replyTo || '' })
     }).then(function (r) { return r.json(); }).then(function (j) {
       btn.disabled = false;
       if (j && j.ok) {
+        try { localStorage.setItem('cmt.name.v1', nameEl.value.trim()); } catch (e) {}
         textEl.value = '';
         showMsg('已发表' + (nameEl.value.trim() ? '（' + nameEl.value.trim() + '）' : '（匿名）'));
+        replyTo = ''; replyBar.style.display = 'none';
+        textEl.placeholder = '说点什么…（不用登录，匿名或写昵称都行）';
         render(j.comments || []);
       } else showMsg((j && j.message) || '没发出去，稍后再试', true);
     }).catch(function () {
